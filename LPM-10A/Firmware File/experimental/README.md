@@ -2,14 +2,15 @@
 
 ## September 26 validation releases
 
-RX PN1.31: [update container](APP_LPM-10RX_PN1.31-resilient-update.bin),
+RX PN1.31 (owner reports device test passed with TX PN2.35, 2026-12-15; published at the folder root):
+[update container](APP_LPM-10RX_PN1.31-resilient-update.bin),
 [raw image](APP_LPM-10RX_PN1.31-resilient.bin), [notes](RX-PN1.31-README.txt),
 [checksums](RX-PN1.31-SHA256SUMS.txt).
-TX PN2.35 (2026-12-15, supersedes PN2.34): [firmware](LPM-10A-TX_PN2.35-session-guard.bin),
+TX PN2.35 (2026-12-15, supersedes PN2.34; owner reports device test passed, published at the folder root): [firmware](LPM-10A-TX_PN2.35-session-guard.bin),
 [notes](TX-PN2.35-README.txt), [checksums](TX-PN2.35-SHA256SUMS.txt).
 TX PN2.34: [firmware](LPM-10A-TX_PN2.34-cable-session.bin),
 [notes](TX-PN2.34-README.txt), [checksums](TX-PN2.34-SHA256SUMS.txt).
-Both are emulator-tested prereleases awaiting physical testing.
+PN2.34 was emulator-tested only; PN2.35 and PN1.31 are owner-tested (2026-12-15).
 [Implementation and validation](../../../docs/RX-TX-RESILIENT-2026-09-26.md).
 
 ## Earlier builds
@@ -26,8 +27,8 @@ window. Emulator: 0 level changes on a steady signal (PN1.29 0.8–1.2/s), a str
 and all but one boundary row in Analog, visit-to-visit spread down from 0.043 to 0.007 (Digital) and
 0.015 to 0.001 (Analog). The named build (`python build.py --profile pn1.30 --write`) and
 [published release](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/rx-v1.30) retain the exact tested bytes archived here.
-[Default RX update file](../APP_LPM-10RX_PN1.30-clean-strength-update.bin),
-[archived copy](APP_LPM-10RX_PN1.30-clean-strength-update.bin), [raw image](APP_LPM-10RX_PN1.30-clean-strength.bin),
+[Release copy](../archive/APP_LPM-10RX_PN1.30-clean-strength-update.bin),
+[build copy](APP_LPM-10RX_PN1.30-clean-strength-update.bin), [raw image](APP_LPM-10RX_PN1.30-clean-strength.bin),
 [notes and checklist](RX-PN1.30-README.txt), [checksums](RX-PN1.30-SHA256SUMS.txt),
 [analysis](../../../docs/RX-CLEAN-STRENGTH-PN1.30-2026-09-24.md).
 Roll back with the [PN1.29 update file](../archive/APP_LPM-10RX_PN1.29-levels-update.bin).

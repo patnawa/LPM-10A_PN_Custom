@@ -149,7 +149,7 @@ _CHAIN = [
         "experimental/APP_LPM-10RX_PN1.31-resilient.bin",
         "Impulse-resistant Digital ranking and atomic feedback/gain handoff"),
      "pn1.30", "PN1.31 robust Digital strength and reliable first-contact feedback", True,
-     "CPU-emulation validation; PN1.31 hardware validation pending (2026-09-26)"),
+     "owner reported 'rx 1.31 pass with tx 2.35', 2026-12-15 (release rx-v1.31); PN1.30 is the rollback"),
 ]
 
 PROFILES = OrderedDict((n, Profile(n, *rest)) for n, *rest in _CHAIN)
