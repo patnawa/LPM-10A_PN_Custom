@@ -55,6 +55,7 @@ PINNED = {
     "pn2.30":   ("bfabdc34cf9c8976ece4bdbbac449b5eb4c96a47738bf60684e91221dbeddeb6", None),
     "pn2.33":   ("84f9fb991a5bf43f0e29d978277ebe76baa58ff21714b430c1b6cef040751e91", "LPM-10A-TX_PN2.33-cable-safe.bin"),
     "pn2.34":   ("92ebb4cd60e7b652f32ca65cfa21401c1657fa63ee1b945864fed3c74a422227", None),
+    "pn2.35":   ("720a329966cb22d31a7326583484fb637a03ebc7dffb9d3688e47b308ef1b1a1", None),
 }
 VERSION_SLOTS = (0x08011660, 0x08012E6C)        # About screen, boot log (patches.p_version)
 
@@ -116,7 +117,7 @@ class ProfileChain(unittest.TestCase):
         for prof in PROFILES.values():
             self.assertTrue(prof.parent is None or prof.parent in PROFILES, prof.name)
         self.assertEqual(list(PROFILES)[-1], LATEST)
-        self.assertEqual(LATEST, "pn2.34")
+        self.assertEqual(LATEST, "pn2.35")
         self.assertEqual({p.flag for p in PROFILES.values()}, set(BY_FLAG))
 
     def test_each_profile_adds_exactly_its_own_patches(self):
@@ -138,13 +139,14 @@ class ProfileChain(unittest.TestCase):
 
     def test_release_builders_and_registry_import_without_cycles(self):
         for first in ('patches', 'profiles', 'tone_precision', 'tone_alignment',
-                      'cable_check', 'cable_colours', 'cable_fix', 'cable_safe', 'cable_session'):
+                      'cable_check', 'cable_colours', 'cable_fix', 'cable_safe', 'cable_session',
+                      'cable_session_guard'):
             with self.subTest(first_import=first):
                 result = subprocess.run(
                     [sys.executable, '-c',
                      f'import {first}; from profiles import PROFILES, LATEST; '
-                     'assert LATEST == "pn2.34"; '
-                     'assert PROFILES[LATEST].version == "PN2.34"'],
+                     'assert LATEST == "pn2.35"; '
+                     'assert PROFILES[LATEST].version == "PN2.35"'],
                     cwd=HERE, capture_output=True, text=True, timeout=30)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -236,7 +238,7 @@ class BuildCli(unittest.TestCase):
         image.save.assert_not_called()
 
     def test_real_default_and_explicit_latest_emit_the_emulator_validated_candidate(self):
-        for selection in ((), ('--profile', 'pn2.34')):
+        for selection in ((), ('--profile', 'pn2.35')):
             with self.subTest(selection=selection), tempfile.TemporaryDirectory() as folder:
                 output = os.path.join(folder, 'tx.bin')
                 with mock_patch('sys.argv', ['build.py', *selection, '--out', output, '--write']), \
@@ -244,7 +246,7 @@ class BuildCli(unittest.TestCase):
                     self.assertEqual(build.main(), 0)
                 with open(output, 'rb') as artifact:
                     data = artifact.read()
-                self.assertEqual(hashlib.sha256(data).hexdigest(), PINNED['pn2.34'][0])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), PINNED['pn2.35'][0])
                 self.assertEqual(len(data), 405504)
 
     def test_default_is_the_frozen_baseline(self):

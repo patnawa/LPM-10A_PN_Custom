@@ -11,21 +11,23 @@ Built by patching the shipped binaries — no vendor source — and verified by 
 
 </div>
 
-## New validation releases — RX PN1.31 / TX PN2.34
+## New validation releases — RX PN1.31 / TX PN2.35
 
 The September 26 bug hunt produced two RX fixes (impulse-resistant Digital strength and an atomic
 sound/gain handoff) and a TX fix (queued Cable Test requests canceled by Back). These builds have
 CPU-emulation regression coverage; **device testing is pending**. The owner-tested releases below
 remain available for rollback. No new physical range, loudness, or selectivity claim is made.
+TX PN2.35 (December 15) supersedes PN2.34: Cable Test survives the low-battery countdown and a full
+GUI queue, and the battery gauge no longer wraps at 10 % while charging.
 
 | Device | Prerelease | Install file |
 |---|---|---|
 | RX probe | [rx-v1.31](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/rx-v1.31) | `APP_LPM-10RX_PN1.31-resilient-update.bin` |
-| TX tester | [v2.34](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/v2.34) | `LPM-10A-TX_PN2.34-cable-session.bin` |
+| TX tester | [v2.35](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/v2.35) | `LPM-10A-TX_PN2.35-session-guard.bin` |
 
 [Validation and device checklist](docs/RX-TX-RESILIENT-2026-09-26.md) ·
-[RX notes](docs/releases/rx-v1.31.md) · [TX notes](docs/releases/v2.34.md).
-The SDK default profiles are now PN1.31 and PN2.34; numbered earlier profiles stay reproducible.
+[RX notes](docs/releases/rx-v1.31.md) · [TX notes](docs/releases/v2.35.md).
+The SDK default profiles are now PN1.31 and PN2.35; numbered earlier profiles stay reproducible.
 
 ## Current device-tested firmware
 

@@ -32,7 +32,7 @@ from verify_digital import ACTIVE, RECENT
 
 TX_SCRIPT = '''
 import contextlib, hashlib, io, json
-from cable_session import build_candidate
+from cable_session_guard import build_candidate
 from test_scan_recovery import RecoveryMachine
 from test_scan_hardware import BACK, CARRIER_INIT, TIM1_EXPECTED
 from verify_scan import IRQ
@@ -123,7 +123,7 @@ class CurrentPair(Streams):
         return {'edges': edges, 'publications': publications, 'end_ms': end_ms}
 
     def test_fixture_executes_the_current_pair(self):
-        self.assertEqual(self.tx_version, 'PN2.34')
+        self.assertEqual(self.tx_version, 'PN2.35')
         self.assertEqual(self.data[0x0800CDE4 - 0x08006800:][:8], b'PN1.31\0\0')
         print(f'paired CPU trace TX {self.tx_version} {self.tx_sha} -> '
               f'RX PN1.31 {hashlib.sha256(self.data).hexdigest()}')
