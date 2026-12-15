@@ -50,7 +50,7 @@ Validation (emulator, real ARM code; modelled far ends): test_cable_check 19, te
 test_cable_fix 9, plus the PN2.19-2.21 cable tests 22 = 56; each defect test asserts the parent's wrong
 answer. Software-model results only; the device confirmation is the owner's report.
 
-Build:  python build.py --write            (sdk; profile pn2.33; python cable_safe.py --write standalone)
+Build:  python build.py --profile pn2.33 --write   (sdk; python cable_safe.py --write standalone)
 Tests:  python -m unittest test_cable_check test_cable_colours test_cable_fix -v
 
 SHA-256 (TX-PN2.33-SHA256SUMS.txt; also in the folder root's SHA256SUMS.txt):

@@ -15,7 +15,14 @@ as aliases for --profile.
 Every --write emits two files: the raw image (hashes, tests, emulation) and
 `<name>-update.bin`, the container the receiver bootloader actually programs
 (lpm10rx/container.py).  Copy the -update.bin file to the BOOTLOADER drive with
-Explorer; the raw image is ignored by the bootloader.
+Explorer; the raw image is ignored by the bootloader.  The two files are written
+together or not at all, and --out names the raw image, so it must not end in -update.
+
+A name listed in a *SHA256SUMS*.txt file (top level, experimental/, archive/) is a
+release: --write refuses to put other bytes under it, and a profile must still
+rebuild its own release pair byte for byte, wherever --out puts it.  Both refusals
+exit 2 and write nothing; --replace-release writes anyway.  Flags must be spelled
+out in full.
 
 The stock image is FNIRSI's and is not in the repository; see
 lpm10rx/image.py for where the tool looks for it.
@@ -32,6 +39,7 @@ sys.path.insert(0, HERE)
 from lpm10rx.image import Image, PatchError, STOCK_NAME   # noqa: E402
 from lpm10rx.container import wrap                         # noqa: E402
 from lpm10rx import symbols as S                          # noqa: E402
+from lpm10a import release_guard                           # noqa: E402  (../sdk, put on the path by lpm10rx.image)
 import rx_patches as patches                               # noqa: E402
 from profiles import PROFILES, LATEST, apply_profile, profile_patches  # noqa: E402
 
@@ -55,9 +63,12 @@ def update_path(raw_path):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--replace-release", action="store_true",
+                    help="with --write: write although a *SHA256SUMS*.txt file lists an output's name, "
+                         "or this profile's release, with other bytes")
     ap.add_argument("--profile", metavar="NAME", help=f"a profile from profiles.py, e.g. {LATEST} (the default)")
     ap.add_argument("--default", action="store_true", help="the PN 1.0 default patch set instead of a profile")
     ap.add_argument("--all", action="store_true", help="include patches marked untested (custom build)")
@@ -92,6 +103,10 @@ def main():
         ap.error("custom builds need --out (they must not impersonate a numbered PN file)")
     if args.default and args.profile:
         ap.error("--default and --profile are exclusive")
+    if args.write and args.out and \
+            os.path.splitext(os.path.basename(os.path.abspath(args.out)))[0].casefold().endswith("-update"):
+        ap.error(f"--out names the raw image; build.py adds -update itself "
+                 f"({os.path.basename(update_path(args.out))}), so choose a name that does not end in -update")
 
     if args.only is not None:
         want = [x.strip() for x in args.only.split(",")]
@@ -184,16 +199,35 @@ def main():
           + "; the update file adds the 4 KB container header")
 
     if args.write:
-        out_sha = img.save(out)
-        print(f"\nwrote {out}")
-        print(f"sha256 {out_sha}")
         # The receiver bootloader only programs the container, never the raw image.
+        raw = bytes(img.data)
         update = update_path(out)
-        container = wrap(bytes(img.data))
-        with open(update, "wb") as output:
-            output.write(container)
+        container = wrap(raw)
+        # a profile or the default set must also rebuild its own release pair, wherever --out puts it
+        release = None if custom else (OUT if args.default else os.path.join(FW_DIR, prof.output))
+        try:
+            blocked = release_guard.check(FW_DIR, [(out, raw, release),
+                                                   (update, container, release and update_path(release))])
+        except (OSError, ValueError) as error:
+            print(f"\nREFUSING TO WRITE: the checksum files cannot be read: {error}")
+            return 2
+        if blocked and not args.replace_release:
+            print(release_guard.refusal(blocked))
+            return 2
+        try:
+            release_guard.replace_files([(out, img.save), (update, container)], prefix=".build-")
+        except (OSError, PatchError) as error:
+            print(f"\nNOT WRITTEN (neither file changed): {error}")
+            return 2
+        except RuntimeError as error:
+            print(f"\nWRITE FAILED: {error}")
+            return 2
+        print(f"\nwrote {out}")
+        print(f"sha256 {hashlib.sha256(raw).hexdigest()}")
         print(f"wrote {update}  ({len(container)} bytes; copy THIS file to the BOOTLOADER drive)")
         print(f"sha256 {hashlib.sha256(container).hexdigest()}")
+        if blocked:
+            print(release_guard.reminder(blocked))
     else:
         print("\n(dry run -- pass --write to emit the file)")
     return 0

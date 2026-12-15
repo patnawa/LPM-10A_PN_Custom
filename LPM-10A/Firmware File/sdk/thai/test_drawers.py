@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE
 from unicorn.arm_const import *
 from lpm10a.thumb import assemble, verify as asm_verify           # noqa: E402
-from thai.cells import Table, ui_texts, REDIRECT, FONT             # noqa: E402
+from thai.cells import Table, ui_texts, REDIRECT, default_font     # noqa: E402
 from thai.engine import load_payload, ascii_font, DEFAULT_IMAGE, APP, MAGIC, PUT_PIXEL, FG   # noqa: E402
 from thai import drawers                                            # noqa: E402
 
@@ -98,7 +98,7 @@ def main():
                 px, calls = run(env, fn, x, y, stub, count, mem)
             else:
                 px, calls = run(env, fn, x, y, table.encode_cjk(text), count)
-            want = expected(FONT, afont, x, y, text, count != 0)
+            want = expected(default_font(), afont, x, y, text, count != 0)
             ok = px == want
             fails += not ok
             print(f"{'ok ' if ok else 'BAD'} {kind:5} {'redir' if redirect else 'inline':6} count={count} {text!r}: {len(calls)} glyph calls, {len(px)} px")

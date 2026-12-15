@@ -68,6 +68,21 @@ class ContainerTests(unittest.TestCase):
                 with self.subTest(status=status), contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(container._main(["check", str(path)]), status)
 
+    def test_read_image_unwraps_a_container_and_passes_a_raw_image_through(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.bin"
+            named = "APP_LPM-10RX_PN1.12.bin"
+            for data, expected in ((self.raw, (self.raw, None)), (b"", (b"", None)),
+                                   (container.wrap(self.raw, named), (self.raw, named))):
+                path.write_bytes(data)
+                with self.subTest(size=len(data)):
+                    self.assertEqual(container.read_image(path), expected)
+            valid = container.wrap(self.raw)
+            for broken in (valid[:-1], valid + b"\0", valid[:0x1000]):
+                path.write_bytes(broken)
+                with self.subTest(size=len(broken)), self.assertRaisesRegex(ValueError, "damaged update container"):
+                    container.read_image(path)
+
     def test_matches_the_device_accepted_container_if_present(self):
         # The exact file the owner's probe programmed on 2026-09-21 (payload = stock
         # V3.0.0 with its version string set to 3.0.2, name APP_LPM-10RX_V3.0.2_260921.bin).

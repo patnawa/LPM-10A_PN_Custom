@@ -4,11 +4,11 @@ import unittest
 
 import build
 from profiles import PROFILES, LATEST
-from test_profiles import BuildCli
+import test_profiles     # the module, not BuildCli: a TestCase class named here would be collected and run again
 
 
 class RecoveryProfile(unittest.TestCase):
-    select = BuildCli.select
+    select = test_profiles.BuildCli.select
 
     def test_complete_parent_and_distinct_output(self):
         parent, _ = self.select('--portflash-status')

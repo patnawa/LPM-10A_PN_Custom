@@ -32,7 +32,9 @@ class ReleaseStage:
         self.module_name, self.pid, self.OUTPUT = module_name, pid, output
         self.title, self.tag_after = title, tag_after
         self.PATCHES = frozenset((pid,))
-        self.risk, self.group, self.default = 'validated', 'scan', False
+        # build.py prints `risk` before each applied patch.  Whether a stage passed on hardware is its
+        # profile's `hardware` record, not this label, which only names the kind of patch.
+        self.risk, self.group, self.default = 'stage', 'scan', False
 
     def __call__(self, img):
         import_module(self.module_name).apply(img)

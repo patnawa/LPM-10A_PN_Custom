@@ -41,7 +41,7 @@ PINNED = {
     "pn2.20":   ("9eaa0fdeded19a0f7c6bb77c386c8abad9ab8d9a4720341d7ec2a79a03866d02", None),
     "pn2.21":   ("23fbc3b4404c866dc8a7961ac7b1cf8ebcfb0bf3b4b2338c6f798d07db0a353e", None),
     "pn2.22":   ("371ed6e2ff8e7aa303a917ddc012f3871bb54c5ffa2f1af96a254db85a0b7c7a", None),
-    "pn2.23":   ("8351bbf503d5360a1773b5caf5b574968719493bf961fc5de3015f76ca768528", "LPM-10A-TX_PN2.23-ref-reset.bin"),
+    "pn2.23":   ("8351bbf503d5360a1773b5caf5b574968719493bf961fc5de3015f76ca768528", "archive/LPM-10A-TX_PN2.23-ref-reset.bin"),
     "pn2.23s":  ("007bbeff0deeca6a7d3df63ce4732a0f03350ae01cb3e6e541b067198fcec478", None),
     "pn2.23q":  ("969c775eba1f40805f9e64325a4e0838edf39fa0e964652a47c1158d0f7d5115", None),
     "pn2.23r":  ("cd94672633420a44e9bf9232de87adcc794cc57068035a260ffb6e4ffa35e8b4", None),
@@ -54,7 +54,7 @@ PINNED = {
     "pn2.29":   ("47cebcb4f884d99a3adf938fa7cd4b6c69e020c672bcda57c64523a8ef96ab44", None),
     "pn2.30":   ("bfabdc34cf9c8976ece4bdbbac449b5eb4c96a47738bf60684e91221dbeddeb6", None),
     "pn2.33":   ("84f9fb991a5bf43f0e29d978277ebe76baa58ff21714b430c1b6cef040751e91", "LPM-10A-TX_PN2.33-cable-safe.bin"),
-    "pn2.34":   ("92ebb4cd60e7b652f32ca65cfa21401c1657fa63ee1b945864fed3c74a422227", "LPM-10A-TX_PN2.34-cable-session.bin"),
+    "pn2.34":   ("92ebb4cd60e7b652f32ca65cfa21401c1657fa63ee1b945864fed3c74a422227", None),
 }
 VERSION_SLOTS = (0x08011660, 0x08012E6C)        # About screen, boot log (patches.p_version)
 
@@ -88,12 +88,12 @@ class ProfileImages(unittest.TestCase):
             candidates = [archived] if archived else []
             if name != "baseline":
                 candidates.append(PROFILES[name].output)
-            for rel in candidates:
-                path = os.path.join(FW_DIR, rel)
-                if not os.path.exists(path):
-                    continue
+            found = [rel for rel in candidates if os.path.exists(os.path.join(FW_DIR, rel))]
+            with self.subTest(profile=name):
+                self.assertTrue(found, f"no published file for {name}: {', '.join(candidates)}")
+            for rel in found:
                 with self.subTest(file=rel):
-                    with open(path, "rb") as f:
+                    with open(os.path.join(FW_DIR, rel), "rb") as f:
                         self.assertEqual(hashlib.sha256(f.read()).hexdigest(), digest)
 
     def test_profile_version_names_the_build(self):
@@ -211,10 +211,16 @@ class BuildCli(unittest.TestCase):
         image.summary.return_value = "name\nlength\ncave"
         image.diff_offsets.return_value = []
         image.save.return_value = "fixture-digest"
+
+        def save_in_place(changes, prefix):         # the fixture image writes nothing; no staging folder
+            for path, save in changes:
+                save(path)
         with mock_patch("sys.argv", ["build.py", *arguments]), \
                 mock_patch.object(build.patches, "REGISTRY", registry), \
                 mock_patch.object(build, "Image", return_value=image), \
                 mock_patch.object(build, "STOCK_SHA", hashlib.sha256(b"").hexdigest()), \
+                mock_patch.object(build.release_guard, "check", return_value=[]), \
+                mock_patch.object(build.release_guard, "replace_files", side_effect=save_in_place), \
                 contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build.main(), 0)
         return applied, image

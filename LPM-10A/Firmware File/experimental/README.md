@@ -97,7 +97,7 @@ shield, one level on every wire) into "Result error!!", replacing stock's overla
 Switch mode decides and draws exactly as PN2.27A (PN2.19 rules) in the new colours. In the emulator
 a 6↔7 or 8↔G crossing at +1 % gain no longer passes as straight and straight / crossover cables map
 from −5 % to +6 % gain (56 Cable Test tests in `sdk/`); the device confirmation is the owner's report.
-The default build (`python build.py --write`, profile pn2.33) and the
+The PN2.33 profile (`python build.py --profile pn2.33 --write`) and the
 [published release](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/v2.33)
 retain the exact tested bytes archived here.
 [Default TX firmware](../LPM-10A-TX_PN2.33-cable-safe.bin),

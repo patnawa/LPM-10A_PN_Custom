@@ -12,7 +12,8 @@ Disassembler for the receiver image, aware of the -O0 build's movw/movt address 
                                               literal word)
 
 An argument ending in .bin, anywhere on the line, selects the image (default:
-the stock image).  --raw keeps the `b .+2` no-ops that the -O0 build emits.
+the stock image); an -update.bin container is unwrapped to its raw image.
+--raw keeps the `b .+2` no-ops that the -O0 build emits.
 
 Lines ending in `; rN = 0x...` resolve a movw/movt pair; known peripherals,
 RAM variables and functions are named from lpm10rx/symbols.py.
@@ -26,6 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from lpm10rx import symbols as S                              # noqa: E402
+from lpm10rx.container import read_image                      # noqa: E402
 from lpm10rx.image import STOCK_NAME, require_stock           # noqa: E402
 
 RAW = "--raw" in sys.argv
@@ -35,7 +37,12 @@ IMG = next((a for a in sys.argv[1:] if a.lower().endswith(".bin")), None)
 if IMG:
     sys.argv.remove(IMG)
 PATH = IMG or require_stock(os.path.join(os.path.dirname(HERE), STOCK_NAME))
-D = open(PATH, "rb").read()
+try:
+    D, CONTAINER = read_image(PATH)
+except ValueError as error:
+    sys.exit(f"disasm.py: {error}")
+if CONTAINER is not None:
+    print(f"disasm.py: {PATH} is an update container; listing its {len(D)}-byte raw image", file=sys.stderr)
 BASE, END = S.APP_BASE, S.APP_BASE + len(D)
 
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS   # noqa: E402
@@ -177,6 +184,13 @@ def discover():
         for v in refs_of(body):
             if BASE <= (v & ~1) < END and (v & 1) and (v & ~1) not in funcs:
                 work.append(v & ~1)
+    # A body runs to its first return.  One that never returns (a fault trap, a tail jump, main's loop)
+    # must still end where the next function starts, or funcs and xref report that code twice.
+    starts = sorted(funcs)
+    for f, following in zip(starts, starts[1:] + [END]):
+        if funcs[f] and funcs[f][-1].address >= following:
+            funcs[f] = [i for i in funcs[f] if i.address < following]
+            calls[f] = {int(i.op_str.split("#")[-1], 16) for i in funcs[f] if i.mnemonic == "bl" and "#0x" in i.op_str}
     return funcs, calls
 
 

@@ -17,6 +17,12 @@ The old per-version flags (--roadmap, --portflash, --audit, --portflash-status,
 (--only, --with, --all) need --out when they write: they must not impersonate a
 numbered PN file.
 
+A name listed in a *SHA256SUMS*.txt file (top level, experimental/, archive/) is a
+release: --write refuses to put other bytes under it, and a profile (or --default)
+must still rebuild its own release byte for byte, wherever --out puts it.  Both
+refusals exit 2 and write nothing; --replace-release writes anyway.  Flags must be
+spelled out in full.
+
 Every build re-disassembles the result and diffs it against the stock image,
 so the exact instruction-level change is printed before anything is written.
 """
@@ -29,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from lpm10a.image import Image, PatchError          # noqa: E402
+from lpm10a import release_guard                    # noqa: E402
 from lpm10a import symbols as S                     # noqa: E402
 import patches                                       # noqa: E402
 from profiles import PROFILES, LATEST, profile_patches, baseline_ids   # noqa: E402
@@ -53,9 +60,12 @@ def disasm_region(data, payload_off, addr, n):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--replace-release", action="store_true",
+                    help="with --write: write although a *SHA256SUMS*.txt file lists the output's name, "
+                         "or this profile's release, with other bytes")
     ap.add_argument("--profile", metavar="NAME", help=f"a profile from profiles.py, e.g. {LATEST} (the default)")
     ap.add_argument("--default", action="store_true", help="the frozen baseline patch set (what verify.py models) instead of a profile")
     ap.add_argument("--all", action="store_true", help="every registered patch, including risk=untested (custom build)")
@@ -211,9 +221,29 @@ def main():
           f"{img.cave_end - img.cave_start} bytes")
 
     if args.write:
-        out_sha = img.save(out)
+        data = bytes(img.data)
+        # a profile or the baseline must also rebuild its own release, wherever --out puts it
+        release = None if custom else (prof.path(FW_DIR) if prof is not None else OUT)
+        try:
+            blocked = release_guard.check(FW_DIR, [(out, data, release)])
+        except (OSError, ValueError) as error:
+            print(f"\nREFUSING TO WRITE: the checksum files cannot be read: {error}")
+            return 2
+        if blocked and not args.replace_release:
+            print(release_guard.refusal(blocked))
+            return 2
+        try:
+            release_guard.replace_files([(out, img.save)], prefix=".build-")
+        except OSError as error:
+            print(f"\nNOT WRITTEN: {error}")
+            return 2
+        except RuntimeError as error:
+            print(f"\nWRITE FAILED: {error}")
+            return 2
         print(f"\nwrote {out}")
-        print(f"sha256 {out_sha}")
+        print(f"sha256 {hashlib.sha256(data).hexdigest()}")
+        if blocked:
+            print(release_guard.reminder(blocked))
     else:
         print(f"\n(dry run -- pass --write to emit {out or 'the file named by --out'})")
     return 0

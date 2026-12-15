@@ -101,7 +101,7 @@ Emulator results (not device measurements)
 
 Validation: python -m unittest test_rx_clean_strength test_rx_knob_response -v (26 tests);
             python cabinet_scorecard.py pn1.29 pn1.30; python steady_probe.py
-Build:      python build.py --write  (rx-sdk; = python clean_strength.py --write)
+Build:      python build.py --profile pn1.30 --write  (rx-sdk; = python clean_strength.py --write)
 
 SHA-256 (experimental/RX-PN1.30-SHA256SUMS.txt; the update is also in the folder root's SHA256SUMS.txt):
   raw     407b0ba3b80883e4f640ef7e2040a56004ca780a5bd8b81cf3a371ca04a67135  APP_LPM-10RX_PN1.30-clean-strength.bin

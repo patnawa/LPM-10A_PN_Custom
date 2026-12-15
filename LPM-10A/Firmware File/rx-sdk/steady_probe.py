@@ -7,13 +7,16 @@ strength score (the transmitter's 5.05 ms chip drifts through the receiver's 5 m
 model, as on the device), how often the displayed level changes, and the gain-step timeline.
 
     python steady_probe.py                       PN1.29 and PN1.30, Digital, knob 100 %, six strengths
-    python steady_probe.py pn1.30 --mode 1 --knob 768 --amp 300 3000 30000
+    python steady_probe.py pn1.31 --mode 1 --knob 768 --amp 300 3000 30000
 
+Any registered profile with the level display (PN1.29 and every profile built on it in profiles.py)
+can be named; it is built in memory from the stock image.
 Modeled ADC and link; not a measurement of real pickup or noise.
 """
 import argparse
 import contextlib
 import io
+from pathlib import Path
 import statistics
 import sys
 
@@ -22,6 +25,8 @@ from unicorn.arm_const import UC_ARM_REG_R0
 
 import auto_range
 import level_display as lvl
+from lpm10rx.image import Image, STOCK_NAME
+from profiles import PROFILES, apply_profile
 from test_rx_followup import ANALYZERS, GRADE
 from test_rx_isolate import FieldCPU, Streams, T1_CYCLES, T5_CYCLES, TIM1
 from test_scan_acquisition_timing import TIMER_COUNTER
@@ -30,15 +35,19 @@ from verify_digital import ACTIVE
 
 # Strengths 0.2-1.0 dB above a level threshold at knob 100 % (the zone PN1.29 flickered in), and two more.
 AMPLITUDES = (680, 720, 745, 1000, 300, 2000)
+STOCK = Path(__file__).resolve().parent.parent / STOCK_NAME
+DEFAULT_BUILDS = ('pn1.29', 'pn1.30')
+# The probe reads the level display's RAM and hooks its strength curve: earlier profiles have neither.
+CHOICES = tuple(name for name, profile in PROFILES.items() if 'rx-level-display' in profile.patch_ids())
 
 
-def builds():
-    import clean_strength
+def build(name):
+    """(raw image, address of its strength-curve routine) for a registered profile, built in memory."""
     with contextlib.redirect_stdout(io.StringIO()):
-        pn129 = lvl.build_candidate()
-        pn130 = clean_strength.build_candidate()
-    return {'pn1.29': (bytes(pn129.data), pn129.level_display['curve']),
-            'pn1.30': (bytes(pn130.data), pn130.clean_strength['curve'])}
+        img = Image(STOCK)
+        apply_profile(img, PROFILES[name])
+    strength = getattr(img, 'clean_strength', None) or img.level_display    # PN1.30 replaced PN1.29's curve
+    return bytes(img.data), strength['curve']
 
 
 class _Runner(Streams):
@@ -86,16 +95,16 @@ def report(name, data, curve, *, mode, knob, amp, end_ms, settle_ms):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('builds', nargs='*', help='pn1.29 pn1.30 (default: both)')
+    parser.add_argument('builds', nargs='*', choices=CHOICES, metavar='profile',
+                        help=f'any of {" ".join(CHOICES)} (default: {" ".join(DEFAULT_BUILDS)})')
     parser.add_argument('--mode', type=int, default=0, help='0 Digital, 1 Analog')
     parser.add_argument('--knob', type=int, default=4095, help='knob reading 0..4095')
     parser.add_argument('--amp', type=float, nargs='+', default=AMPLITUDES, help='link amplitudes')
     parser.add_argument('--end', type=int, default=6000)
     parser.add_argument('--settle', type=int, default=1000)
     args = parser.parse_args(argv)
-    images = builds()
-    for name in args.builds or list(images):
-        data, curve = images[name]
+    for name in args.builds or DEFAULT_BUILDS:
+        data, curve = build(name)
         for amp in args.amp:
             print(report(name, data, curve, mode=args.mode, knob=args.knob, amp=amp, end_ms=args.end,
                          settle_ms=args.settle))

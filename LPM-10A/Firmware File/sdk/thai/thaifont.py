@@ -3,10 +3,9 @@ advance -- the model the PN Thai firmware drawer will use.  Shaping (mark
 placement) by HarfBuzz, rasterising by FreeType in monochrome hinted mode
 (crisp 1-px stems, as a hand-made bitmap font would be).  Font: Sarabun (OFL)."""
 import os
-from PIL import Image, ImageDraw, ImageFont
-import uharfbuzz as hb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+Image = ImageDraw = ImageFont = hb = None      # Pillow and HarfBuzz: see _tooling()
 CELL = 16
 COMB = set(chr(c) for c in list(range(0x0E31, 0x0E32)) + list(range(0x0E34, 0x0E3B)) + list(range(0x0E47, 0x0E4F)))
 BELOW = set("ฺุู")
@@ -28,8 +27,22 @@ def clusters(text):
     return out
 
 
+def _tooling():
+    """Import Pillow and HarfBuzz when a font is first rendered.  A build and the tests use the
+    shipped cell table (cells.Table.shipped) and `clusters`, which need neither."""
+    global Image, ImageDraw, ImageFont, hb
+    if hb is None:
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            import uharfbuzz as hb
+        except ImportError as error:
+            raise ImportError(f"rendering Thai cells from the font needs `pillow` and `uharfbuzz` ({error}); "
+                              "a build uses the shipped table in fonts_out/ and needs neither") from error
+
+
 class ThaiFont:
     def __init__(self, path=None, size=13, baseline=13, below_lift=0, space=4, gap=1):
+        _tooling()
         self.path = path or os.path.join(HERE, "Sarabun-SemiBold.ttf")
         self.size, self.baseline, self.below_lift, self.space, self.gap = size, baseline, below_lift, space, gap
         self.pil = ImageFont.truetype(self.path, size)
