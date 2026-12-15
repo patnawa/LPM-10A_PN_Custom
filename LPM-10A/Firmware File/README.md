@@ -1,10 +1,11 @@
 # Firmware files
 
-New **hardware-pending prereleases**: [TX PN2.34](experimental/LPM-10A-TX_PN2.34-cable-session.bin)
+New **hardware-pending prereleases**: [TX PN2.35](experimental/LPM-10A-TX_PN2.35-session-guard.bin)
 and [RX PN1.31 update](experimental/APP_LPM-10RX_PN1.31-resilient-update.bin).
-They fix the September 26 queue, impulse-ranking and feedback-handoff defects.
+They fix the September 26 queue, impulse-ranking and feedback-handoff defects; PN2.35 also keeps
+Cable Test working through the low-battery countdown and fixes the 10 % battery gauge.
 [Validation/checklist](../../docs/RX-TX-RESILIENT-2026-09-26.md),
-[TX notes](../../docs/releases/v2.34.md), [RX notes](../../docs/releases/rx-v1.31.md).
+[TX notes](../../docs/releases/v2.35.md), [RX notes](../../docs/releases/rx-v1.31.md).
 The two files at this folder's top level remain the previous **device-tested** rollback pair.
 
 **Previous device-tested pair:**
@@ -66,7 +67,7 @@ repository; the build tools look for them in a folder next to the repository (se
 
 | Folder / file | What it is |
 |---|---|
-| `sdk/` | TX toolkit: patch chain PN 2.9 → 2.34 (`profiles.py`), assembler, verifier, Thai UI, tests (`python build.py --write` = the latest profile, now the hardware-pending PN2.34; `--profile pn2.33` = the tested release) |
+| `sdk/` | TX toolkit: patch chain PN 2.9 → 2.35 (`profiles.py`), assembler, verifier, Thai UI, tests (`python build.py --write` = the latest profile, now the hardware-pending PN2.35; `--profile pn2.33` = the tested release) |
 | `rx-sdk/` | RX toolkit: patch chain PN 1.0 → 1.31 (`profiles.py`), update container, CPU-model tests (`python build.py --write` = the latest profile, now the hardware-pending PN1.31; `--profile pn1.30` = the tested release) |
 | `experimental/` | **build outputs of every PN version**, TX and RX, with their notes and checksums; the test suites rebuild and compare against these byte for byte, so they stay. `README.md` inside lists them. |
 | `archive/` | earlier release copies and their per-version notes (including TX PN2.26, TX PN2.27A and RX PN1.23, PN1.24, PN1.27, PN1.29) — history only |

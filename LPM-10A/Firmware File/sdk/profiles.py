@@ -166,6 +166,9 @@ _CHAIN = [
     ("pn2.34", "cable-session", ReleaseStage("cable_session"), "pn2.33", "experimental/LPM-10A-TX_PN2.34-cable-session.bin",
      "PN2.34 Cable Test: queued keys and redraws belong to one visit/mode; repeated pending Starts coalesce",
      "emulator-validated prerelease, 2026-09-26; physical device validation pending; PN2.33 remains the owner-tested rollback"),
+    ("pn2.35", "session-guard", ReleaseStage("cable_session_guard"), "pn2.34", "experimental/LPM-10A-TX_PN2.35-session-guard.bin",
+     "PN2.35 Cable envelopes survive the low-battery countdown, charger recovery and a full GUI queue; battery gauge at 10 percent no longer wraps",
+     "emulator-validated prerelease, 2026-12-15; physical device validation pending; PN2.33 remains the owner-tested rollback"),
 ]
 
 PROFILES = OrderedDict((n, Profile(n, *rest)) for n, *rest in _CHAIN)
