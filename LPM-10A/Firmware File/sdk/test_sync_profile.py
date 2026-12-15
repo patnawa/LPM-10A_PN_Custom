@@ -4,12 +4,12 @@ import unittest
 
 import build
 from profiles import PROFILES, LATEST
-from test_profiles import BuildCli
+import test_profiles     # the module, not BuildCli: a TestCase class named here would be collected and run again
 
 
 class SyncProfile(unittest.TestCase):
-    select = BuildCli.select
-    ordered = BuildCli.ordered
+    select = test_profiles.BuildCli.select
+    ordered = test_profiles.BuildCli.ordered
 
     def test_fixed_profile_is_exact_parent_plus_sync_patch(self):
         parent, _ = self.select('--portflash-status')

@@ -43,8 +43,15 @@ class PatchError(Exception):
 def require_stock(path):
     """$LPM10RX_STOCK when set (an error if it does not point at a file), else
     the given path, else the originals folder next to the repository.  Exits
-    with instructions if none exists."""
+    with instructions if none exists.
+
+    Only a path that names the vendor file is resolved this way.  A path to any
+    other image (a delivered build that a test or tool opens on purpose) is
+    returned as given, so the override can never swap the stock image in for it."""
+    path = os.fspath(path)
     name = os.path.basename(path)
+    if name != STOCK_NAME:
+        return path
     repo = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
     env = os.environ.get("LPM10RX_STOCK")
     if env and not os.path.isfile(env):

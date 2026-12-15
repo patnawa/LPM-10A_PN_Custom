@@ -67,6 +67,24 @@ def unwrap(container):
     return name, bytes(container[off:off + length])
 
 
+def read_image(path):
+    """Return (raw image, container name or None) for a raw image or an update container file.
+
+    The tools that load an image use this, so an -update.bin is never read as code.  A file
+    carrying the container's payload offset (0x1000 at 0x20, where a raw image's vector table
+    holds a reserved zero vector) that does not unwrap raises ValueError: it is a damaged
+    container, not a raw image."""
+    with open(path, "rb") as source:
+        data = source.read()
+    try:
+        name, raw = unwrap(data)
+    except ValueError as error:
+        if data[0x20:0x24] == struct.pack("<I", HEADER_SIZE):
+            raise ValueError(f"{path} is a damaged update container ({error})") from error
+        return data, None
+    return raw, name
+
+
 def _main(argv=None):
     """python -m lpm10rx.container wrap <raw.bin> [out.bin] [name]   |   check <file.bin>"""
     import argparse

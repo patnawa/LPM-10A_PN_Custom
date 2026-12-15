@@ -194,7 +194,10 @@ if __name__ == "__main__":
         if p.default:
             p(img)
     img.finalize()
-    data = Path(OUT).read_bytes()
+    # The baseline build is archived; verify.py looks for it in the same three places.
+    folder, name = Path(OUT).parent.parent, Path(OUT).name
+    data = next((c for c in (folder / d / name for d in ("", "archive", "experimental")) if c.exists()),
+                folder / "archive" / name).read_bytes()
     assert data == bytes(img.data), "candidate differs from the current default build"
     results = []
     def check(ok, label, detail=""):
