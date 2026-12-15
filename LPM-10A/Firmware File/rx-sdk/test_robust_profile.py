@@ -4,7 +4,7 @@ import hashlib
 import io
 import os
 import unittest
-from unittest.mock import Mock, mock_open, patch as mock_patch
+from unittest.mock import Mock, patch as mock_patch
 
 import build
 from lpm10rx.container import wrap
@@ -17,12 +17,12 @@ def assert_custom_rejected(test, args, failed_patch):
     output = io.StringIO()
     with mock_patch("sys.argv", ["build.py", *args, "--write"]), \
             mock_patch.object(build.Image, "save") as save, \
-            mock_patch("build.open", mock_open(), create=True) as container_open, \
+            mock_patch.object(build.release_guard, "replace_files") as writer, \
             contextlib.redirect_stdout(output):
         test.assertEqual(build.main(), 2)
     test.assertIn(f"[FAIL] {failed_patch} requires the complete, exact", output.getvalue())
     save.assert_not_called()
-    container_open.assert_not_called()
+    writer.assert_not_called()
 
 
 class RobustProfileTests(unittest.TestCase):
@@ -46,22 +46,30 @@ class RobustProfileTests(unittest.TestCase):
         image.read.return_value = version_tag.STOCK
         image.diff_offsets.return_value = []
         image.save.return_value = "fixture-digest"
+        containers = {}
+
+        def write_in_place(changes, prefix):        # the fixture writes nothing; no staging folder
+            for path, content in changes:
+                if callable(content):
+                    content(path)
+                else:
+                    containers[path] = content
         with mock_patch("sys.argv", ["build.py", *args]), \
                 mock_patch.object(build.patches, "REGISTRY", registry), \
                 mock_patch.object(profiles.ReleaseStage, "__call__", stage), \
                 mock_patch.object(build, "Image", return_value=image), \
                 mock_patch.object(build.S, "STOCK_SHA256", hashlib.sha256(raw).hexdigest()), \
-                mock_patch("build.open", mock_open(), create=True) as container_open, \
+                mock_patch.object(build.release_guard, "check", return_value=[]), \
+                mock_patch.object(build.release_guard, "replace_files", side_effect=write_in_place), \
                 contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build.main(), 0)
         if "--write" in args:
             image.save.assert_called_once()
             output_path = image.save.call_args.args[0]
-            container_open.assert_called_once_with(build.update_path(output_path), "wb")
-            container_open().write.assert_called_once_with(wrap(bytes(image.data)))
+            self.assertEqual(containers, {build.update_path(output_path): wrap(bytes(image.data))})
         else:
             image.save.assert_not_called()
-            container_open.assert_not_called()
+            self.assertEqual(containers, {})
         return applied, image
 
     def test_robust_is_complete_pinpoint_parent_then_new_patch(self):

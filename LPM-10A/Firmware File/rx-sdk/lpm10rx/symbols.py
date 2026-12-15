@@ -52,7 +52,7 @@ FUNCS = {
     # --- interrupts --------------------------------------------------------------
     0x0800A97C: "TIM1_UP_IRQHandler",     # 1 ms tick: keys every 5 ms, battery every 500 ms, countdowns, auto-off 300000 ticks = 5 min
     0x0800AC1C: "TIM5_IRQHandler",        # 40 kHz (25 us): ADC sampling per mode; speaker duty flip every 8 ticks (2.5 kHz tone)
-    0x080081F4: "HardFault_Handler",      # IWDG reload then loop (?)
+    0x080081F4: "HardFault_Handler",      # vector 3: `b .+2 ; b .` trap stub (0x080081F8 is the next routine, iwdg_set_reload_max)
     0x08008714: "NMI_Handler",
     0x08009DB0: "SVC_Handler",            # stub
     0x0800A600: "SysTick_Handler",        # stub
@@ -82,7 +82,7 @@ FUNCS = {
     0x0800B5B0: "dft_sin_table",          # (?)
 
     # --- keys / power / battery --------------------------------------------------
-    0x080082B8: "key_scan",               # every 10 ms; PC15 mode 0<->1, PD15 mode 2, PD14 lamp; 6-scan debounce
+    0x080082B8: "key_scan",               # every 5 ms (TIM1 tick % 5 == 0); PC15 mode 0<->1, PD15 mode 2, PD14 lamp; 6-scan debounce
     0x08007770: "battery_500ms",          # every 500 ms: trimmed mean of 5, mV = raw*6600/4096, LED hysteresis, critical -> power off
     0x08007570: "power_off",              # PA10 high, PA8 low, PB15 low, PB8 high (PB8 high releases the power latch)
     0x080084D8: "agc_update_500ms",       # (?) every 500 ms: ADC ch 3 trimmed mean -> mode0_gate / mode1_gate (= level/580), then gain_select_3bit
@@ -96,12 +96,14 @@ FUNCS = {
     0x080081C8: "gpio_write_pin",         # (GPIOx, pin, level)
 
     # --- flash (settings page 0x0801F000) ------------------------------------------
-    0x080079BC: "flash_unlock",
-    0x080079D8: "flash_erase_page",       # -> 6 = complete
-    0x08007A44: "flash_wait_busy",
-    0x08007AE4: "flash_lock",
-    0x08007AF8: "flash_program_word",     # -> 6 = complete
-    0x08007BA8: "flash_set_latency",      # (?)
+    # FLASH at 0x40022000: AC +0, KEY +4, STS +0xC, CTRL +0x10, ADD +0x14.  Earlier names, wrong:
+    # 0x080079BC flash_unlock, 0x08007A44 flash_wait_busy, 0x08007BA8 flash_set_latency, 0x08007B7C flash_set_latency_2.
+    0x080079BC: "flash_clear_flags",      # STS |= 0x7C: clears the end-of-operation / error flags (bits 2-6); not an unlock
+    0x080079D8: "flash_erase_page",       # (addr) -> 6 = complete; clears the flags and waits itself, the caller unlocks
+    0x08007A44: "flash_get_status",       # () -> at once, no waiting: 1 busy (STS bit 0); 3/4/5/7 for STS bit 2/3/4/6; else 6 complete
+    0x08007AE4: "flash_lock",             # CTRL |= 0x80
+    0x08007AF8: "flash_program_word",     # (addr, word) -> 6 = complete, 9 = addr not word aligned; the caller unlocks
+    0x08007BA8: "flash_unlock",           # KEY = 0x45670123, then KEY = 0xCDEF89AB
     0x0800B924: "version_page_write",     # (words, n) -> page 0x0801F000
     0x0800B388: "version_page_check",     # once from main: if page 0x0801F000 != "3.0.0" (0x0800CDE4), erase and rewrite it; no settings are stored
 
@@ -140,8 +142,8 @@ FUNCS = {
     0x080078C4: "BusFault_Handler",       # vector 5: `b .+2 ; b .` trap stub, like MemManage/UsageFault
     0x080078C8: "pwr_regulator_mode_switch", # Power-regulator (LDO/core-voltage range) switch executed with interrupts masked (mrs pri
     0x080079B8: "DebugMon_Handler",        # Empty debug-monitor exception handler (single bx lr)
-    0x08007B7C: "flash_set_latency_2",     # (u32 latency) FLASH->AC (0x40022000) = (AC & 0xF8) | latency: sets LATENCY[2:0], keeps b
-    0x08007BC8: "flash_wait_for_last_operation", # (timeout) -> status
+    0x08007B7C: "flash_set_latency",       # (u32 latency) FLASH->AC (0x40022000) = (AC & 0xF8) | latency: sets LATENCY[2:0], keeps bits 7:3, zeroes 31:8
+    0x08007BC8: "flash_wait_for_last_operation", # (timeout) -> status: polls flash_get_status while busy, at most timeout times; 10 = timed out
     0x08007C20: "bootinfo_version_tag_missing", # Returns 0 when the byte at 0x0800676E equals 0x33 ('3'), i.e
     0x08007C50: "board_gpio_init",         # Board-level GPIO setup called once from main
     0x08007D60: "gpio_init",               # Nations SDK GPIO_InitPeripheral(GPIOx, GPIO_InitType*)
@@ -258,7 +260,7 @@ CONSTS = {
     "BATT_CRIT_MV": 3280,                 # critical below (stock: no way back)
     "BATT_CRIT_READINGS": 5,              # x 500 ms = 2.5 s
     "PATTERN": 0xB6B6,                    # the TX "Normal" cadence, 16 slots of 5 ms (period 8 slots)
-    "VERSION_STRING": 0x0800CDE4,         # "3.0.0", 6-byte slot; not displayed (no screen)
+    "VERSION_STRING": 0x0800CDE4,         # "3.0.0" and three NULs: an 8-byte slot (the scatter-load table follows at 0x0800CDEC); not displayed (no screen)
 }
 
 PERIPHERALS = {

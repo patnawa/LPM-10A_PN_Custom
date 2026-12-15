@@ -2,7 +2,7 @@
 """
 Post-build verification for a patched LPM-10A receiver image.
 
-    python verify.py [modified.bin]
+    python verify.py [modified.bin]     (an -update.bin container is checked as its raw image)
 
   1  image integrity: size, vector table, and every patched byte compared
      against the patch record (stock bytes before, new bytes after)
@@ -24,6 +24,7 @@ sys.path.insert(0, HERE)
 FW = os.path.dirname(HERE)
 
 from lpm10rx import symbols as S                              # noqa: E402
+from lpm10rx.container import read_image                      # noqa: E402
 from lpm10rx.image import Image, STOCK_NAME, require_stock    # noqa: E402
 import rx_patches as patches                                  # noqa: E402
 
@@ -55,9 +56,13 @@ for _p in patches.REGISTRY:
 EXPECTED = list(_probe.log)
 
 stock = open(STOCK, "rb").read()
-mod = open(MOD, "rb").read()
+try:
+    mod, container = read_image(MOD)
+except ValueError as error:
+    sys.exit(f"verify.py: {error}")
 print(f"stock : {os.path.basename(STOCK)}  sha256 {hashlib.sha256(stock).hexdigest()[:16]}")
-print(f"mod   : {os.path.basename(MOD)}  sha256 {hashlib.sha256(mod).hexdigest()[:16]}")
+print(f"mod   : {os.path.basename(MOD)}  sha256 {hashlib.sha256(mod).hexdigest()[:16]}"
+      + ("  (the raw image inside this update container)" if container is not None else ""))
 
 # ---------------------------------------------------------------- 1
 print("\n1. image integrity")
@@ -122,6 +127,7 @@ try:
                                    UC_ARM_REG_R1, UC_ARM_REG_R4)
     MAGIC = 0x00100000
     BATT, ADC_READ_N, POWER_OFF = S.FUNCS_BY_NAME["battery_500ms"], 0x08007320, 0x08007570
+    MV_COMPUTED = 0x080077A8                             # after `raw*6600 >> 12` is stored: r0 = the routine's mV
     STATE, COUNT = 0x20000056, 0x20000057
 
     def raw_for(mv):
@@ -138,6 +144,7 @@ try:
             uc.mem_map(MAGIC & ~0xFFF, 0x1000)
             uc.mem_write(S.APP_BASE, buf)
             self.mv = 4000
+            self.mv_seen = None
             self.power_off = 0
             self.r4_seen = set()
             uc.hook_add(UC_HOOK_CODE, self._hook)
@@ -147,6 +154,8 @@ try:
                 raw = raw_for(self.mv)
                 uc.mem_write(uc.reg_read(UC_ARM_REG_R1), struct.pack("<5H", *([raw] * 5)))
                 uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+            elif addr == MV_COMPUTED:
+                self.mv_seen = uc.reg_read(UC_ARM_REG_R0)
             elif addr == POWER_OFF:
                 self.power_off += 1
                 uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
@@ -235,8 +244,15 @@ try:
     ts, _ = run(stock, [3200], preset=(2, 255))
     tm, _ = run(mod, [3200], preset=(2, 255))
     check(ts == tm and ts[0][1] == 0 and not ts[0][2], "byte counter wraps 255 -> 0 without power_off, identical to stock", f"stock {fmt(ts)} | mod {fmt(tm)}")
-    check(raw_for(3400) == 2111 and (2110 * 6600 >> 12) == 3399 and (2111 * 6600 >> 12) == 3401,
-          "ADC grid: 3400 mV is not representable; first recovering count is 2111 (3401 mV)")
+    # Measured on the image: the routine's own millivolts for the two counts either side of 3400 mV,
+    # and what a unit already in the critical state then does.
+    grid = []
+    for mv in (3399, 3401):                              # ADC counts 2110 and 2111
+        trace, unit = run(mod, [mv], preset=(2, 0))
+        grid.append((raw_for(mv), unit.mv_seen, trace[0][0], trace[0][1]))
+    check(grid == [(2110, 3399, 2, 1), (2111, 3401, 1, 0)],
+          "ADC grid: 3400 mV is not representable; first recovering count is 2111 (3401 mV)",
+          "; ".join(f"count {n} -> {mv} mV, state/count {s}/{c}" for n, mv, s, c in grid))
 except ImportError:
     check(False, "unicorn not available")
 

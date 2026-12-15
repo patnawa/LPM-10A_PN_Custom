@@ -20,7 +20,22 @@ REDIRECT = 0xAC                 # index byte that means "the real string is else
 TERM = 0xFF
 WORD_CELLS = ["ใช่", "ไม่"]      # whole words squeezed into one cell for the two single-glyph sites (YES / NO)
 
-FONT = ThaiFont(size=13, baseline=14, below_lift=1)     # the size chosen for PN 2.0
+_FONT = None
+
+
+def default_font():
+    """The font and size chosen for PN 2.0, rendered on first use (needs pillow and uharfbuzz).
+    A build never calls this: it loads the shipped cells with Table.shipped()."""
+    global _FONT
+    if _FONT is None:
+        _FONT = ThaiFont(size=13, baseline=14, below_lift=1)
+    return _FONT
+
+
+def __getattr__(name):
+    if name == "FONT":              # `cells.FONT` and `from thai.cells import FONT` keep working
+        return default_font()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def cluster_set(texts):
@@ -47,8 +62,8 @@ def pack_cell(rows):
 
 
 class Table:
-    def __init__(self, texts, font=FONT, word_cells=WORD_CELLS):
-        self.font = font
+    def __init__(self, texts, font=None, word_cells=WORD_CELLS):
+        self.font = font = font or default_font()
         self.order = cluster_set(texts) + list(word_cells)
         if len(self.order) > SLOTS:
             raise ValueError(f"{len(self.order)} cells needed, {SLOTS} slots")
@@ -155,7 +170,8 @@ if __name__ == "__main__":
     open(os.path.join(out, "thai16.bin"), "wb").write(t.blob())
     open(os.path.join(out, "thai16_widths.bin"), "wb").write(t.width_blob())
     import json
-    json.dump(dict(font=os.path.basename(FONT.path), size=FONT.size, baseline=FONT.baseline, below_lift=FONT.below_lift,
+    font = default_font()
+    json.dump(dict(font=os.path.basename(font.path), size=font.size, baseline=font.baseline, below_lift=font.below_lift,
                    order=t.order, widths=t.widths),
               open(os.path.join(out, "thai16.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     t.preview(os.path.join(out, "thai16.png"))

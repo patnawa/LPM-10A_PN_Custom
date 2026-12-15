@@ -5,7 +5,7 @@ SystemInit and main's initialisation, and report what the firmware actually
 programs: the RCC clock tree, SystemCoreClock, the RCC_GetClocksFreqValue
 result and the TIM1 / TIM5 prescaler + period registers.
 
-    python boot_emu.py [image.bin]
+    python boot_emu.py [image.bin]     (an -update.bin container boots its raw image)
 
 This is how the timing facts in docs/RX-AUDIT.md were settled (the timer
 rates cannot be read off the code alone: tim5_init computes a prescaler it
@@ -26,6 +26,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from lpm10rx import symbols as S                              # noqa: E402
+from lpm10rx.container import read_image                      # noqa: E402
 from lpm10rx.image import STOCK_NAME, require_stock           # noqa: E402
 
 from unicorn import (Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE,   # noqa: E402
@@ -33,7 +34,10 @@ from unicorn import (Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_COD
 from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_LR, UC_ARM_REG_R0, UC_ARM_REG_SP  # noqa: E402
 
 PATH = sys.argv[1] if len(sys.argv) > 1 else require_stock(os.path.join(os.path.dirname(HERE), STOCK_NAME))
-d = open(PATH, "rb").read()
+try:
+    d, container = read_image(PATH)
+except ValueError as error:
+    sys.exit(f"boot_emu.py: {error}")
 F = S.FUNCS_BY_NAME
 
 uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
@@ -75,7 +79,8 @@ def on_read(uc, access, addr, size, value, ud):
 
 def on_bitband(uc, access, addr, size, value, ud):
     off = addr - 0x42000000
-    reg, bit = 0x40000000 + (off // 32), (off % 32) // 4
+    reg, bit = 0x40000000 + (off // 32), (off % 32) // 4    # byte address, bit within that byte
+    bit += 8 * (reg & 3)                                     # the same bit in the word at reg & ~3
     v = struct.unpack("<I", uc.mem_read(reg & ~3, 4))[0]
     if access == UC_MEM_WRITE:
         v = (v | (1 << bit)) if (value & 1) else (v & ~(1 << bit))
@@ -117,7 +122,7 @@ except Exception as e:                        # noqa: BLE001
     print(f"emulation stopped: {e} at pc=0x{uc.reg_read(UC_ARM_REG_PC):08X}")
 
 pc = uc.reg_read(UC_ARM_REG_PC)
-print(f"image   : {PATH}")
+print(f"image   : {PATH}" + (f"  (update container: its {len(d)}-byte raw image)" if container is not None else ""))
 print(f"stopped : 0x{pc:08X} {'<' + S.FUNCS[pc] + '>' if pc in S.FUNCS else ''}")
 print("path    : " + " -> ".join(S.FUNCS[a] for a in visited))
 

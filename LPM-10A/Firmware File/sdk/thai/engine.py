@@ -15,7 +15,6 @@ import sys
 import struct
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE
 from unicorn.arm_const import *
-from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SDK = os.path.dirname(HERE)
@@ -182,7 +181,7 @@ class Scene:
         self.payload = load_payload(image)
         self.thai = thai                        # dict: decoded Chinese text -> Thai text (None = draw Chinese)
         self.ascii_thai = ascii_thai or {}      # dict: English-only string -> Thai (extra strings)
-        self.font = font or ThaiFont()
+        self._font = font                       # a ThaiFont or cells.Table; see the font property
         uc = self.uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         uc.mem_map(0x08000000, 0x80000)
         uc.mem_map(0x20000000, 0x10000)
@@ -210,6 +209,13 @@ class Scene:
         uc.hook_add(UC_HOOK_CODE, self.hook)
 
     # -- helpers -----------------------------------------------------------
+    @property
+    def font(self):
+        """The Thai font, rendered from the TTF only if a scene without one draws Thai text."""
+        if self._font is None:
+            self._font = ThaiFont()
+        return self._font
+
     def ret(self, val=None):
         if val is not None:
             self.uc.reg_write(UC_ARM_REG_R0, val)
@@ -441,6 +447,7 @@ class Scene:
 
     # -- output ---------------------------------------------------------------------
     def image(self, scale=1):
+        from PIL import Image               # only a screenshot export needs Pillow
         im = Image.new("RGB", (240, 320))
         px = im.load()
         for y in range(320):

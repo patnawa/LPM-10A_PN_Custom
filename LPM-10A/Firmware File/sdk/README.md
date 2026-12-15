@@ -122,6 +122,11 @@ and hardware record, and `python -m unittest test_profiles` rebuilds each one in
 and compares it with the published digest. `--profile pn2.14` (or the old alias flags
 below) reproduces the release or any earlier version; `--default` builds the frozen
 baseline that `verify.py` models. Custom builds (`--only`, `--with`, `--all`) need `--out`.
+`--write` refuses (exit 2, nothing written) a file name that a `*SHA256SUMS*.txt` file (top
+level, `experimental/` or `archive/`) lists with other bytes, and a profile or `--default` build
+that no longer reproduces its listed release, wherever `--out` puts it; the message names each
+checksum line and both digests. `--replace-release` writes anyway; then update the lines it names.
+Options must be spelled in full (`--w` is not `--write`).
 `--with` applies experiments after the complete profile, preserving the exact-parent
 checks in its build chain. The `cable-diag` experiment also works on PN 2.21 and later:
 its detailed diagnostic rows replace the compact readings to avoid overlapping text.
@@ -247,11 +252,18 @@ sdk/
                   compare.py + test_drawers.py (used by verify.py section 19)
 ```
 
-Requires `capstone` and `unicorn` (`pip install capstone unicorn`).
-Rebuilding the fonts (not needed for a build) also needs `pillow` and `pymupdf`;
-the Thai mock-ups (`python -m thai.mockup`, `python -m thai.sheets`) need `pillow`;
-regenerating the Thai cells (`python -m thai.cells`, not needed for a build) also
-needs `uharfbuzz`.
+Requires `capstone` and `unicorn` (`pip install capstone unicorn`); a build and the unit
+tests need nothing else. Rebuilding the fonts (not needed for a build) also needs `pillow`
+and `pymupdf`. Anything that draws Thai text from the font needs `pillow` and `uharfbuzz`:
+the Thai mock-ups (`python -m thai.mockup`, `python -m thai.sheets`), regenerating the Thai
+cells (`python -m thai.cells`, not needed for a build), `python -m thai.test_drawers` and the
+Thai section of `verify.py`, which reports itself aborted without them.
+
+Emulator caveat: Unicorn 2.1.4 mis-executes Thumb code after a memory-hook callback fires
+for a load or store inside an IT block (later 16-bit flag-setting instructions stop setting
+the flags; Unicorn 2.1.1 is correct). Keep memory hooks off instructions inside IT blocks.
+The only such callbacks in either test suite are four in `test_qc_baseline_epoch` (the vendor
+memcpy tail at 0x0800A7E0), and the whole TX suite gives the same results under 2.1.1.
 
 ---
 
@@ -261,9 +273,12 @@ needs `uharfbuzz`.
 python test_thumb.py            # assembler self-test
 python build.py --list          # what patches and profiles exist
 python build.py                 # dry run of the latest profile: prints every byte it would change
-python build.py --write         # emit the release: experimental/LPM-10A-TX_PN2.33-cable-safe.bin
+python build.py --write         # emit the latest profile, now the PN2.34 prerelease: experimental/LPM-10A-TX_PN2.34-cable-session.bin
+python build.py --profile pn2.33 --write   # the device-tested release: experimental/LPM-10A-TX_PN2.33-cable-safe.bin
 python build.py --profile pn2.14 --write   # an earlier version (PN 2.14 was the release before PN 2.20)
 python build.py --default --write   # the frozen baseline, LPM-10A-TX_PN2.9.bin (unreleased, what verify.py models)
+python build.py --with cable-diag --out bench.bin --write   # custom build; a name listed in a *SHA256SUMS*.txt file with other bytes is refused (exit 2)
+python build.py --write --replace-release   # only to replace a checksummed release on purpose; then update the checksum lines it names
 python verify.py                # prove the baseline is what was intended
 python -m unittest test_profiles -v  # every PN version rebuilds byte for byte
 python verify_scan.py           # fast SCAN-only regressions (also in verify.py)

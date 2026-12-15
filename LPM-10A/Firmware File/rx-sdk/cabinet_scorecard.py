@@ -128,22 +128,25 @@ def main(argv):
     images = builds()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('names', nargs='*', choices=tuple(images))
-    parser.add_argument('--report', type=Path, help='checkpoint modeled trials and summary counts as JSON')
+    parser.add_argument('--report', type=Path,
+                        help='write modeled trials and summary counts as JSON when the run completes '
+                             '(completed trials are checkpointed to REPORT.partial until then)')
     args = parser.parse_args(argv)
     names = args.names or list(images)
     report = {'scope': 'ARM execution with modeled ADC/link/interrupts; no physical performance measurement',
               'sha256': {name: hashlib.sha256(images[name]).hexdigest() for name in names},
               'pulse_ms': PULSE_MS, 'audible_fraction': AUDIBLE_FRACTION,
               'complete': False, 'trials': [], 'summaries': []}
+    partial = args.report.with_suffix(args.report.suffix + '.partial') if args.report else None
 
-    def save_report():
-        if args.report:
-            args.report.parent.mkdir(parents=True, exist_ok=True)
-            checkpoint = args.report.with_suffix(args.report.suffix + '.tmp')
+    def save_report(path):
+        if path:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            checkpoint = path.with_suffix(path.suffix + '.tmp')
             checkpoint.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-            checkpoint.replace(args.report)
+            checkpoint.replace(path)
 
-    save_report()
+    # An earlier report is replaced only by a complete run; an interrupted run keeps its trials in REPORT.partial.
     for name, digest in report['sha256'].items():
         print(f'benchmark {name}: raw image sha256 {digest}')
     sys.stdout.flush()
@@ -162,7 +165,7 @@ def main(argv):
                                                   visits=visits, detected=result.detected,
                                                   identified=result.identified, status=result.status,
                                                   failures=result.failures, spread=result.spread))
-                    save_report()
+                    save_report(partial)
                     print(f'mode {mode} {name} T {target:5} knob {100 * knob / 4095:3.0f}% '
                           f'{result.status} '
                           f'{" ".join(f"{p}:{f:.2f}" for p, f in visits)}  spread {result.spread}'
@@ -171,12 +174,14 @@ def main(argv):
             total = len(TARGETS) * len(KNOBS)
             report['summaries'].append(dict(profile=name, mode=mode, total=total, detected=detected,
                                            identified=identified, missed=missed, ambiguous=ambiguous))
-            save_report()
+            save_report(partial)
             print(f'== mode {mode} {name}: detected {detected}/{total}, identified {identified}/{total}, '
                   f'missed {missed}/{total}, ambiguous {ambiguous}/{total}')
             sys.stdout.flush()
     report['complete'] = True
-    save_report()
+    save_report(args.report)
+    if partial:
+        partial.unlink(missing_ok=True)
     return 0
 
 

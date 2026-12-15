@@ -74,15 +74,41 @@ class Identification(unittest.TestCase):
                              side_effect=[[('T', 0.3), ('N3', 0.2)], KeyboardInterrupt]), \
                 redirect_stdout(io.StringIO()):
             report_path = Path(directory) / 'result.json'
+            partial_path = Path(directory) / 'result.json.partial'
             with self.assertRaises(KeyboardInterrupt):
                 scorecard.main(['fixture', '--report', str(report_path)])
-            self.assertTrue(report_path.exists(), 'completed trials must survive interruption')
-            report = json.loads(report_path.read_text(encoding='utf-8'))
+            self.assertFalse(report_path.exists(), 'only a complete run writes the report')
+            self.assertTrue(partial_path.exists(), 'completed trials must survive interruption')
+            report = json.loads(partial_path.read_text(encoding='utf-8'))
             self.assertFalse(report['complete'])
             self.assertEqual(len(report['trials']), 1)
             self.assertEqual(report['trials'][0]['status'], 'IDENTIFIED')
             self.assertEqual(report['summaries'], [])
             self.assertIn('fixture', report['sha256'])
+
+    def test_an_earlier_report_is_replaced_only_by_a_complete_run(self):
+        trial = [('T', 0.3), ('N3', 0.2)]
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(scorecard, 'builds', return_value={'fixture': b'fixture'}), \
+                patch.object(scorecard, 'TARGETS', (3000,)), \
+                patch.object(scorecard, 'KNOBS', (1, 2)), \
+                redirect_stdout(io.StringIO()):
+            report_path = Path(directory) / 'result.json'
+            earlier = '{"complete": true, "trials": ["earlier run"]}\n'
+            report_path.write_text(earlier, encoding='utf-8')
+            # interrupted before the first trial, then after it: the earlier report stays as it was
+            for outcomes in ([KeyboardInterrupt], [trial, KeyboardInterrupt]):
+                with self.subTest(trials_before_interrupt=len(outcomes) - 1), \
+                        patch.object(scorecard, 'visit_fractions', side_effect=outcomes), \
+                        self.assertRaises(KeyboardInterrupt):
+                    scorecard.main(['fixture', '--report', str(report_path)])
+                self.assertEqual(report_path.read_text(encoding='utf-8'), earlier)
+            with patch.object(scorecard, 'visit_fractions', side_effect=[trial] * 4):
+                self.assertEqual(scorecard.main(['fixture', '--report', str(report_path)]), 0)
+            report = json.loads(report_path.read_text(encoding='utf-8'))
+            self.assertTrue(report['complete'])
+            self.assertEqual(len(report['trials']), 4)
+            self.assertEqual(sorted(path.name for path in Path(directory).iterdir()), ['result.json'])
 
 
 class CurrentFirmware(unittest.TestCase):

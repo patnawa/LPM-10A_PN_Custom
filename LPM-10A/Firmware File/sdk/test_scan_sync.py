@@ -13,7 +13,7 @@ from unicorn.arm_const import UC_ARM_REG_PRIMASK
 import patches
 import scan_sync
 from lpm10a.image import PatchError
-from test_portflash_status import PortFlashStatus
+import test_portflash_status    # the module, not PortFlashStatus: a TestCase class named here would run again
 from verify_scan import ScanMachine, SCAN, STATE, DIGITAL, IRQ, LOG_CALLS
 
 
@@ -38,8 +38,9 @@ def sync_reference(count, state=0):
 def build_candidate():
     # The inherited fixture reproduces all PN 2.12 features and its exact
     # parent bytes before this opt-in patch is applied.
-    PortFlashStatus.setUpClass()
-    img = PortFlashStatus.img
+    fixture = test_portflash_status.PortFlashStatus
+    fixture.setUpClass()
+    img = fixture.img
     baseline = bytes(img.data)
     if not any(p.pid == scan_sync.PATCH_ID for p in patches.REGISTRY):
         scan_sync.register(patches.patch)

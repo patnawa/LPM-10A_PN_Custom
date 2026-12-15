@@ -210,7 +210,10 @@ def main():
     import patches
     fw = Path(__file__).resolve().parent.parent
     original = Path(require_stock(str(fw / 'LPM-10A-TX_V2.0.7_260610.bin'))).read_bytes()
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else fw / f"LPM-10A-TX_{patches.VERSION.replace(' ', '')}.bin"
+    name = f"LPM-10A-TX_{patches.VERSION.replace(' ', '')}.bin"
+    # The baseline build is archived; verify.py looks for it in the same three places.
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else next(
+        (c for c in (fw / d / name for d in ('', 'archive', 'experimental')) if c.exists()), fw / 'archive' / name)
     failures = []
 
     def check(ok, label, detail=''):

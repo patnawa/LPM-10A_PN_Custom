@@ -56,7 +56,7 @@ gain at every knob position in Digital/Analog (it still steps down on saturation
 a gain step down. Identified in the emulator: PN1.24 0/6, PN1.27 4/9, PN1.28 4/8, PN1.29 14/19
 (Digital/Analog, of 24). `python -m unittest test_rx_level_display -v` (19 tests). See the
 [analysis](../../../docs/RX-INTELLITONE-ANALYSIS-2026-09-23.md) and
-[notes/procedure](../RX-PN1.29-README.txt).
+[notes/procedure](../archive/RX-PN1.29-README.txt).
 
 **Candidate PN1.28 (2026-09-23; device: "detects, but not accurately", worse than PN1.27; superseded by PN1.29):** after the release test the owner found
 PN1.27 imprecise with the knob all the way up ("ดังทั่วไปหมด"). `test_rx_pair_identify` reproduces it:
@@ -274,7 +274,7 @@ digital detector and checks existing activity before idle auto-off. A narrow
 deadline-ordering bug was reproduced in the original timer handler and fixed in
 its existing 36-byte block. No ADC, analog/mains detector, battery, timer-rate,
 speaker or device-binding changes from PN 1.1. See
-[release notes](../RX-PN1.2-README.txt) and
+[release notes](../archive/RX-PN1.2-README.txt) and
 [audit coverage](../../../docs/RELIABILITY-AUDIT-2026-09-19.md).
 
 **2026-09-19: experimental digital detector available, off by default.**
@@ -283,7 +283,7 @@ alongside the stock exact matcher, plus a provisional contrast floor. The
 sampler, ADC and image size are unchanged. On 2026-09-19 the owner reported
 successful testing of both new TX and RX firmware. Range/noise measurements
 and compatibility with other revisions remain unverified. See
-[candidate notes](../RX-PN1.1-DIGITAL-README.txt) and the
+[candidate notes](../archive/RX-PN1.1-DIGITAL-README.txt) and the
 [implementation and test report](../../../docs/SCAN-IMPROVEMENTS-2026-09-19.md).
 
 A patching toolkit for the tone-probe half of the FNIRSI LPM-10A, built against
@@ -317,34 +317,44 @@ transmitter SDK (`../sdk/lpm10a/thumb.py`).
 python build.py --list          # what patches exist
 python build.py                 # dry run: instruction-level diff
 python build.py --write         # emit PN1.31 raw image and -update.bin in ../experimental/
+python build.py --profile pn1.30 --out bench.bin --write   # bench.bin + bench-update.bin, written together or not at all
+python build.py --write --replace-release   # only to replace a checksummed release on purpose; then update the checksum lines it names
 python verify_release.py        # verify the current update against an exact rebuild
 python boot_emu.py              # clock tree and timer rates, from the running code
 python disasm.py funcs          # survey every function
 python disasm.py fn 08007770    # one function (add an image.bin anywhere to pick a file)
 ```
 
+`--write` refuses (exit 2, nothing written) a file name that a `*SHA256SUMS*.txt` file (top
+level, `experimental/` or `archive/`) lists with other bytes, and a profile or `--default` build
+that no longer reproduces its listed release pair, wherever `--out` puts it; the message names
+each checksum line and both digests. `--replace-release` writes anyway; then update the lines it
+names. `--out` names the raw image, so it must not end in `-update` (the container name adds it),
+and options must be spelled in full (`--w` is not `--write`).
+
 To build and verify the **experimental** digital candidate separately:
 
 ```bash
-python build.py --only batt-critical-recover,digital-correlation --write
-python verify.py --digital     # 41 checks, including original battery regressions
+python build.py --only batt-critical-recover,digital-correlation --out digital-check.bin --write
+python verify.py --digital digital-check.bin           # 41 checks, including original battery regressions
 ```
 
 For the previous **PN 1.2 Reliability experimental prerelease**:
 
 ```bash
-python build.py --only batt-critical-recover,digital-correlation,activity-before-autooff --write
-python verify.py --reliability # 97 checks, including keys, housekeeping and auto-off
+python build.py --only batt-critical-recover,digital-correlation,activity-before-autooff --out reliability-check.bin --write
+python verify.py --reliability reliability-check.bin   # 97 checks, including keys, housekeeping and auto-off
 python -m unittest test_image -v
 ```
 
-This writes `../APP_LPM-10RX_PN1.2-reliability-experimental.bin` without replacing
-PN 1.0 or PN 1.1. `--all` now includes this new opt-in patch too. A custom subset
-containing `activity-before-autooff` needs an explicit `--out` filename. Bounds
+Each build writes the raw image to the `--out` path and its `-update.bin` next to it: every custom
+set (`--only`, or `--all`, which includes this opt-in patch too) must name one, so it never replaces
+a numbered PN file. The two sets rebuild the archived
+`../archive/APP_LPM-10RX_PN1.1-digital-experimental.bin` and
+`../archive/APP_LPM-10RX_PN1.2-reliability-experimental.bin` byte for byte; `verify.py --digital`
+and `--reliability` check those archived files when no image is named. Bounds
 checks reject truncated reads, unterminated strings and resized-image writes.
 
-The earlier two-patch digital command writes
-`../APP_LPM-10RX_PN1.1-digital-experimental.bin`, not PN 1.0 or PN 1.2.
 Those historical checks target PN 1.0/1.1; the default build and release verifier
 now target the latest available profile. The historical internal vendor version string was deliberately
 unchanged (`3.0.0`); use each candidate's hash to identify it.

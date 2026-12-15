@@ -24,9 +24,8 @@ class ProfileChain(unittest.TestCase):
     def test_every_profile_matches_its_archived_image(self):
         for prof in PROFILES.values():
             path = os.path.join(FW_DIR, prof.output)
-            if not os.path.exists(path):
-                continue
             with self.subTest(profile=prof.name):
+                self.assertTrue(os.path.exists(path), f'no published file for {prof.name}: {prof.output}')
                 with open(path, 'rb') as f:
                     archived = f.read()
                 self.assertEqual(hashlib.sha256(build(prof)).hexdigest(), hashlib.sha256(archived).hexdigest(),
