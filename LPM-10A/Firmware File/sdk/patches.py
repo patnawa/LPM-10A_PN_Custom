@@ -2075,3 +2075,5 @@ _register_release_stage('cable_safe', 'Cable Test: Switch mode decides as stock,
                         'cable-fix')
 _register_release_stage('cable_session', 'Cable Test: generation-bound queued keys and redraws, pending Start coalescing',
                         'cable-safe')
+_register_release_stage('cable_session_guard', 'Cable Test envelopes survive every stock discard path; battery gauge no longer wraps',
+                        'cable-session')

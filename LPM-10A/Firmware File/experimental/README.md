@@ -5,6 +5,8 @@
 RX PN1.31: [update container](APP_LPM-10RX_PN1.31-resilient-update.bin),
 [raw image](APP_LPM-10RX_PN1.31-resilient.bin), [notes](RX-PN1.31-README.txt),
 [checksums](RX-PN1.31-SHA256SUMS.txt).
+TX PN2.35 (2026-12-15, supersedes PN2.34): [firmware](LPM-10A-TX_PN2.35-session-guard.bin),
+[notes](TX-PN2.35-README.txt), [checksums](TX-PN2.35-SHA256SUMS.txt).
 TX PN2.34: [firmware](LPM-10A-TX_PN2.34-cable-session.bin),
 [notes](TX-PN2.34-README.txt), [checksums](TX-PN2.34-SHA256SUMS.txt).
 Both are emulator-tested prereleases awaiting physical testing.

@@ -1,0 +1,28 @@
+TX PN2.35 - Cable Test across the low-battery countdown; battery gauge
+2026-12-15 - PRERELEASE - emulator validated; device validation pending
+
+INSTALL ON TX: LPM-10A-TX_PN2.35-session-guard.bin
+
+Fixes on PN2.34: a Cable Test item discarded during the low-battery countdown
+or by a full GUI queue no longer frees an invalid pointer or leaves OK dead;
+the charger-recovery redraw is back; Back right after a test shows Test Start.
+Battery gauge: at 10 % while charging it no longer requests 255 segments.
+Measurement rules, colours and thresholds are unchanged.
+
+Tester off -> hold M + Power -> connect USB-C -> copy file -> wait until copy
+finishes -> long-press Power off, then power on. About: Software:PN2.35.
+If required by the loader, rename the copy LPM-10A-TX_V2.0.7_260610.bin.
+If QC requests Init, disconnect cables and hold Right until successful.
+
+Test as for PN2.34, then on a low battery: OK during the countdown, plug the
+charger in (screen redrawn, OK starts a test), and near 10 % on the charger
+the gauge shows one steady segment.
+
+Rollback: TX PN2.33 from release v2.33, same update procedure.
+Compatible RX: PN1.30 or PN1.31.
+
+Full notes: docs/releases/v2.35.md
+Checksums: TX-PN2.35-SHA256SUMS.txt
+
+ไทย: รุ่นทดสอบ แก้ปุ่ม OK ไม่ทำงานและเครื่องค้างในหน้า Cable Test ระหว่างนับถอยหลังแบตต่ำ
+และแถบแบตเตอรี่ผิดที่ 10% ขณะชาร์จ ผ่านอีมูเลเตอร์แล้ว แต่ยังรอทดสอบบนเครื่องจริง ย้อนกลับ PN2.33 ได้
