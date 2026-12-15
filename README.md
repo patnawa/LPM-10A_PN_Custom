@@ -5,46 +5,39 @@
 Unofficial firmware for the **FNIRSI LPM-10A** network cable tester (TX) and its tone probe (RX).
 Built by patching the shipped binaries — no vendor source — and verified by emulation and on a real unit.
 
-![tester](https://img.shields.io/badge/TX-PN%202.33-blue) ![receiver](https://img.shields.io/badge/RX-PN%201.30-blue) ![licence](https://img.shields.io/badge/licence-MIT-green)
+![tester](https://img.shields.io/badge/TX-PN%202.35-blue) ![receiver](https://img.shields.io/badge/RX-PN%201.31-blue) ![licence](https://img.shields.io/badge/licence-MIT-green)
 
 <img src="docs/img/hero.png" alt="LPM-10A PN Custom Firmware: TX PN 2.14, RX PN 1.23 — Length, PoE and tone screens rendered from the firmware's own draw code" width="1000">
 
 </div>
 
-## New validation releases — RX PN1.31 / TX PN2.35
-
-The September 26 bug hunt produced two RX fixes (impulse-resistant Digital strength and an atomic
-sound/gain handoff) and a TX fix (queued Cable Test requests canceled by Back). These builds have
-CPU-emulation regression coverage; **device testing is pending**. The owner-tested releases below
-remain available for rollback. No new physical range, loudness, or selectivity claim is made.
-TX PN2.35 (December 15) supersedes PN2.34: Cable Test survives the low-battery countdown and a full
-GUI queue, and the battery gauge no longer wraps at 10 % while charging.
-
-| Device | Prerelease | Install file |
-|---|---|---|
-| RX probe | [rx-v1.31](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/rx-v1.31) | `APP_LPM-10RX_PN1.31-resilient-update.bin` |
-| TX tester | [v2.35](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/v2.35) | `LPM-10A-TX_PN2.35-session-guard.bin` |
-
-[Validation and device checklist](docs/RX-TX-RESILIENT-2026-09-26.md) ·
-[RX notes](docs/releases/rx-v1.31.md) · [TX notes](docs/releases/v2.35.md).
-The SDK default profiles are now PN1.31 and PN2.35; numbered earlier profiles stay reproducible.
-
 ## Current device-tested firmware
 
 | Device | Version | Download | File to copy |
 |---|---|---|---|
-| **TX** tester | **PN 2.33** | [Release v2.33](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/v2.33) | `LPM-10A-TX_PN2.33-cable-safe.bin` |
-| **RX** probe | **PN 1.30** | [Release rx-v1.30](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/rx-v1.30) | `APP_LPM-10RX_PN1.30-clean-strength-update.bin` |
+| **TX** tester | **PN 2.35** | [Release v2.35](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/v2.35) | `LPM-10A-TX_PN2.35-session-guard.bin` |
+| **RX** probe | **PN 1.31** | [Release rx-v1.31](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/rx-v1.31) | `APP_LPM-10RX_PN1.31-resilient-update.bin` |
 
-The owner reports **TX PN2.33 passed device testing (2026-09-24)**: "2.33 test pass".
-PN2.33 changes the Cable Test only: the wires are drawn in their **LAN cable colours** (T568B), keys
+The owner reports **TX PN2.35 passed device testing (2026-12-15)**: "test passed".
+PN2.35 is PN2.33 plus two Cable Test follow-ups found by emulation: queued OK presses belong to their
+screen visit and mode (PN2.34: Back, reentry and mode changes cancel them), and Cable Test keeps working
+through the low-battery countdown, a charger plugged in during it and a full GUI queue. The battery
+gauge no longer requests 255 segments at 10 % while charging. Measurement rules, colours and
+thresholds are PN2.33's. See the [v2.35 release notes](docs/releases/v2.35.md).
+PN2.33 (owner-tested 2026-09-24, "2.33 test pass") changed the Cable Test only: the wires are drawn in their **LAN cable colours** (T568B), keys
 are ignored while a test runs (the button reads **Testing...**), RX unit mode decides each wire from the
 median of its readings against the ladder and rejects impossible maps with "Result error!!", and Switch
 mode decides exactly as PN2.27A did. Length, SPEED, FLASH, PoE, tone, QC and About are PN2.27A's.
 See the [Cable Test audit](docs/TX-CABLE-TEST-AUDIT-2026-09-23.md) and the
 [v2.33 release notes](docs/releases/v2.33.md). No RX change is needed.
-The owner reports **RX PN1.30 passed device testing (2026-09-24)**: "1.30 test pass flicker fixed".
-PN1.30 keeps PN1.29's display, **ten fixed levels 3 dB apart** like the LEDs of a Fluke IntelliTone
+The owner reports **RX PN1.31 passed device testing with TX PN2.35 (2026-12-15)**: "rx 1.31 pass with tx 2.35".
+PN1.31 is PN1.30 plus two fixes found by emulation: sparse ADC impulses no longer make a weak Digital
+tone rank above a clean stronger one, and fast gain waits until a frame's sound state is committed.
+Ten levels, knob law, pitches and detection thresholds are PN1.30's; no new range, loudness or
+selectivity claim is made. An Analog dropout reported with TX PN2.34 (2026-09-26) was not reproduced
+in emulation and its cause was not identified. See the [rx-v1.31 release notes](docs/releases/rx-v1.31.md)
+and the [validation report](docs/RX-TX-RESILIENT-2026-09-26.md).
+PN1.30 (owner-tested 2026-09-24, "1.30 test pass flicker fixed") keeps PN1.29's display, **ten fixed levels 3 dB apart** like the LEDs of a Fluke IntelliTone
 (no peak memory, no mute; knob fully up = **Locate**, about a fifth of its travel = **Isolate**), and
 fixes three things found by running PN1.29 in the emulator: the Digital strength no longer dips when
 the transmitter's 5.05 ms chip edges drift through the probe's sample readings (a probe held still
@@ -52,16 +45,16 @@ no longer flickers between two levels), a strong touch settles its gain in about
 1.5 s with the rhythm rising step by step and no gap, and a saturated reading never walks the display
 down. See the [PN1.30 analysis and validation](docs/RX-CLEAN-STRENGTH-PN1.30-2026-09-24.md), the
 [rx-v1.30 release notes](docs/releases/rx-v1.30.md) and, for the level display's design, the
-[IntelliTone analysis](docs/RX-INTELLITONE-ANALYSIS-2026-09-23.md). TX PN2.33 is unchanged.
+[IntelliTone analysis](docs/RX-INTELLITONE-ANALYSIS-2026-09-23.md). No TX change is needed.
 Each release carries its notes and a SHA-256 file. **TX and RX firmware are not interchangeable.**
 FNIRSI's own files are not redistributed here.
 
-`--profile pn2.33` reproduces the exact owner-tested TX file. PN2.27A is the previous release
-(device-tested 2026-09-22; its files are in `LPM-10A/Firmware File/archive/`): flash it to roll back.
-`--profile pn1.30` reproduces the exact owner-tested RX file; PN1.29 is the previous RX release
-(device-tested 2026-09-23; its files are in `archive/` too).
+`python build.py --write` (profile pn2.35) reproduces the exact owner-tested TX file. PN2.33 is the previous
+release (device-tested 2026-09-24; its files are in `LPM-10A/Firmware File/archive/`): flash it to roll back.
+`python build.py --write` in `rx-sdk` (profile pn1.31) reproduces the exact owner-tested RX file; PN1.30 is the
+previous RX release (device-tested 2026-09-24; its files are in `archive/` too).
 
-> **สรุปภาษาไทย:** TX ใช้ PN 2.33, RX ใช้ PN 1.30 (ปุ่มสุด = Locate หามัด/ตู้, ราว 1/5 = Isolate แยกคู่; จังหวะนิ่งไม่กระตุก แตะสายแรงลงตัวใน ~0.8 วิ) ·
+> **สรุปภาษาไทย:** TX ใช้ PN 2.35, RX ใช้ PN 1.31 (ปุ่มสุด = Locate หามัด/ตู้, ราว 1/5 = Isolate แยกคู่; จังหวะนิ่งไม่กระตุก แตะสายแรงลงตัวใน ~0.8 วิ) ·
 > TX อัปเดต: ปิดเครื่อง → กด **M + Power** ค้าง → เสียบ USB → ก๊อปปี้ไฟล์ ·
 > RX อัปเดต: ปิดเครื่อง → กด **SCAN** ค้าง → เสียบ USB → ไดรฟ์ `BOOTLOADER` → ก๊อปปี้ไฟล์ **`-update.bin`** ด้วย Explorer →
 > ไดรฟ์หายใน 1 วิ = เสร็จ · รายละเอียดและวิธีย้อนกลับ: [คู่มืออัปเดต RX](docs/RX-UPDATE-GUIDE.md)
@@ -70,12 +63,12 @@ FNIRSI's own files are not redistributed here.
 
 ### TX (tester)
 
-1. Check the download: `certutil -hashfile LPM-10A-TX_PN2.33-cable-safe.bin SHA256` →
-   `84f9fb991a5bf43f0e29d978277ebe76baa58ff21714b430c1b6cef040751e91`
+1. Check the download: `certutil -hashfile LPM-10A-TX_PN2.35-session-guard.bin SHA256` →
+   `720a329966cb22d31a7326583484fb637a03ebc7dffb9d3688e47b308ef1b1a1`
 2. Tester off. Hold **M + Power** until the firmware-update screen appears.
 3. Plug in USB-C; a removable drive appears.
 4. Copy the `.bin` onto the drive. Do not unplug while it writes.
-5. Long-press Power to shut down, then power on. Settings › About shows `Software:PN2.33`.
+5. Long-press Power to shut down, then power on. Settings › About shows `Software:PN2.35`.
 6. If QC Test requests Init, **disconnect all cables and hold Right until Init succeeds**.
    This is required once for calibration made before PN2.25; a successful PN2.25 Init is retained.
 
@@ -87,10 +80,10 @@ If the drive refuses the file, rename it exactly `LPM-10A-TX_V2.0.7_260610.bin` 
 ### RX (probe) — read this, the FNIRSI file will not work as shipped
 
 1. Probe off. **Hold SCAN**, plug USB into the PC. A drive named **`BOOTLOADER`** appears.
-2. Copy **`APP_LPM-10RX_PN1.30-clean-strength-update.bin`** onto it with Explorer (an ordinary copy).
+2. Copy **`APP_LPM-10RX_PN1.31-resilient-update.bin`** onto it with Explorer (an ordinary copy).
 3. Within about **one second the drive disappears**: the probe has programmed the file and restarted.
    Unplug USB; press the power key if it is silent. PN 1.14+ chirps high→low at power-on; entering the
-   drive again (no copy) shows `PN1.30.TXT`, the installed build.
+   drive again (no copy) shows `PN1.31.TXT`, the installed build.
 
 Only the **`-update.bin` container** is accepted. The raw image FNIRSI ships for the RX — and every
 `.bin` without `-update` — is silently ignored (the drive's status file shows `UNKOWN.TXT`). Slow or
@@ -129,7 +122,7 @@ explained: what stock does, what PN does, how it works and how it was checked.
 | Font | thin serif | Ubuntu Sans Mono + Sarabun (Thai), rendered from the firmware's own layout tables |
 | Reliability | heap leak on settings save, timer-path logging, FP crash frame | fixed; watchdog on the service task; fault records kept across warm reset |
 | QC Test | raw pulse counts depend on the actual task delay | **Classic screen and continuous automatic testing**; counts normalized to the actual measurement duration; three passing observations before green, immediate fault classification; clean Init prompt |
-| Identity | `Software:V2.0.7`, fnirsi.cn | `Software:PN2.33`, this repository's URL, and `BATT / NVP / ZERO` on the About screen; bootloader-facing image name unchanged |
+| Identity | `Software:V2.0.7`, fnirsi.cn | `Software:PN2.35`, this repository's URL, and `BATT / NVP / ZERO` on the About screen; bootloader-facing image name unchanged |
 
 ### TX (tester) — in detail
 
@@ -400,14 +393,14 @@ hardware/RTOS boundaries.
 <details>
 <summary><b>Identity and the update file</b></summary>
 
-About reports `Software:PN2.33` and this repository's URL instead of `V2.0.7` / fnirsi.cn, and since PN 2.16 one
+About reports `Software:PN2.35` and this repository's URL instead of `V2.0.7` / fnirsi.cn, and since PN 2.16 one
 line under Factory Reset — `BATT 3874mV  NVP 68%  ZERO 0.4m` — the pack voltage and the Length calibration as
 stored. The
 container's internal image name stays FNIRSI's, because the bootloader may match on it. Since PN 2.3
 the file is one 4 KB flash page longer than stock (393 216 bytes) because the code cave ran out; the
 container header carries the payload length and the bootloader accepted the longer file (and, in the
 `cable-diag` experiment, a two-page-longer one) on the tested
-unit. The current PN2.33 update is **401,408 bytes**, accepted on the owner's tester.
+unit. The current PN2.35 update is **405,504 bytes**, accepted on the owner's tester.
 Formulas, addresses and verdicts for every calculation, TX and RX: [`FORMULA-AUDIT.md`](LPM-10A/Firmware%20File/FORMULA-AUDIT.md).
 </details>
 
@@ -423,7 +416,7 @@ Formulas, addresses and verdicts for every calculation, TX and RX: [`FORMULA-AUD
 
 ### RX (probe) — summary
 
-| | Stock (V3.0.0 / 3.0.1) | PN 1.30 |
+| | Stock (V3.0.0 / 3.0.1) | PN 1.31 |
 |---|---|---|
 | Sound per mode | one 2.5 kHz beep in every mode | **Digital 2.5 kHz, Analog 1.25 kHz, mains 5 kHz**, about **9.5 dB louder**; key beeps chirp toward the mode (Digital low→high, Analog high→low) |
 | Strength feedback | 50 ms beep / 50 ms gap whenever a signal is detected | 30 ms pulses (Analog 12 ms) whose rate shows the strength against the knob's reference as **ten absolute levels 3 dB apart**: quiet interval 146 ms (level 0) → 20 ms (level 9); the same strength gives the same level (0.5 dB hysteresis at each level boundary); since PN 1.30 the Digital estimate ignores the samples that hold a chip edge, so a probe held still keeps one level (PN 1.29 read 23 % of its windows 1.6–6 dB low and flickered near a level boundary) |
@@ -436,7 +429,7 @@ Formulas, addresses and verdicts for every calculation, TX and RX: [`FORMULA-AUD
 | Mains (NCV) | the knob's gain step | the knob's gain step, **full from a quarter of the knob up**, set again every 500 ms (also right after a tracing mode) |
 | Update rate | Digital every 80 ms | **Digital every 40 ms** (Analog every 21 ms as before) |
 | Detection | exact 16-bit code match | PN 1.12 detector: full-window code search with bounded bit errors, upper-rail handling, guarded sample ownership |
-| Installed build | — | the `BOOTLOADER` drive's status file names it: `PN1.30.TXT` |
+| Installed build | — | the `BOOTLOADER` drive's status file names it: `PN1.31.TXT` |
 | Low battery | uncancellable shutdown at one sample | recoverable |
 
 ### RX (probe) — in detail
@@ -675,17 +668,17 @@ tested; range and cable selectivity are not quantified against another probe.
 
 ```
 LPM-10A/Firmware File/
-  LPM-10A-TX_PN2.33-cable-safe.bin           current TX build — copy to the tester's update drive
-  APP_LPM-10RX_PN1.30-clean-strength-update.bin  current RX build — copy to the probe's BOOTLOADER drive
-  TX-PN2.33-README.txt, RX-PN1.30-README.txt  notes for each: what it does, how to update, how to roll back
+  LPM-10A-TX_PN2.35-session-guard.bin        current TX build — copy to the tester's update drive
+  APP_LPM-10RX_PN1.31-resilient-update.bin   current RX build — copy to the probe's BOOTLOADER drive
+  TX-PN2.35-README.txt, RX-PN1.31-README.txt  notes for each: what it does, how to update, how to roll back
   SHA256SUMS.txt                             checksums of the two files above
   README.md                                  what is in this folder
   FORMULA-AUDIT.md                           every measurement formula with verdicts: TX §1-6, receiver PN formulas §7
-  sdk/                                       TX toolkit: patch chain PN 2.9 → 2.33 (profiles.py), assembler, verifier, Thai UI, tests
-  rx-sdk/                                    RX toolkit: patch chain PN 1.0 → 1.30 (profiles.py), container, emulator, tests
+  sdk/                                       TX toolkit: patch chain PN 2.9 → 2.35 (profiles.py), assembler, verifier, Thai UI, tests
+  rx-sdk/                                    RX toolkit: patch chain PN 1.0 → 1.31 (profiles.py), container, emulator, tests
   experimental/                              build outputs of every PN version (the test suites compare against them),
                                              the PN2.28–2.30 Cable Test stages and the PN2.30D diagnostic build
-  archive/                                   earlier release copies and their notes (TX PN2.27A, RX PN1.29 and before; history only)
+  archive/                                   earlier release copies and their notes (TX PN2.33, RX PN1.30 and before; history only)
 docs/
   RX-UPDATE-GUIDE.md                    how to update / roll back the RX and what was changed to make it work
   RX-UPDATE-PROCEDURE-2026-09-21.md     the SWD investigation that found the container requirement
@@ -695,9 +688,9 @@ docs/
   RX-FIELD-CHECKLIST-PN1.23.md          30-minute field measurements to compare builds
   RX-KNOB-PN1.27-2026-09-23.md          the PBX-cabinet report and PN1.27's knob reference (PN1.25 and PN1.26 steps linked; superseded)
   RX-INTELLITONE-ANALYSIS-2026-09-23.md the RX against Fluke IntelliTone, the cabinet scorecard and PN1.29 (the level display's design)
-  RX-CLEAN-STRENGTH-PN1.30-2026-09-24.md the PN1.29 defects found by emulation (chip-edge dips, gain settle, walk-down) and PN1.30 (current RX)
-  TX-CABLE-TEST-AUDIT-2026-09-23.md     the Cable Test wire-map audit (29 findings) behind PN2.28–2.33 (current TX)
-  releases/v2.33.md, releases/rx-v1.30.md  TX PN2.33 and RX PN1.30 release notes (the other releases' notes sit beside them)
+  RX-CLEAN-STRENGTH-PN1.30-2026-09-24.md the PN1.29 defects found by emulation (chip-edge dips, gain settle, walk-down) and PN1.30 (PN1.31, the current RX, builds on it)
+  TX-CABLE-TEST-AUDIT-2026-09-23.md     the Cable Test wire-map audit (29 findings) behind PN2.28–2.33 (PN2.35, the current TX, builds on them)
+  releases/v2.35.md, releases/rx-v1.31.md  TX PN2.35 and RX PN1.31 release notes (the other releases' notes sit beside them)
   RX-AUDIT.md                           the probe firmware, function by function
   ROADMAP.md                            what to test and build next
   README-DETAILED-2026-09-21.md         the full write-up: history, TDR science, maths, audits
@@ -732,6 +725,9 @@ device-tested worse ("detects, but not accurately") and superseded. The
 replaces the peak and mute window with ten absolute levels and Locate / Isolate knob use; the owner
 reported "1.29 test pass work perfect" the same day. PN1.27 and PN1.28 are superseded; PN1.27's
 release files are in `LPM-10A/Firmware File/archive/`, PN1.28's in `experimental/`.
+The [PN1.31 release](docs/releases/rx-v1.31.md) (built 2026-09-26 from PN1.30, owner-tested with TX
+PN2.35 on 2026-12-15: "rx 1.31 pass with tx 2.35") adds impulse-resistant Digital ranking and commits
+each frame's sound state before fast gain may change; PN1.30's release files are in `archive/`.
 
 The [PN2.23Q QC experiment](docs/TX-QC-FLEX-PN2.23Q-2026-09-22.md) adds a
 20-second TX crimp-test session, retained per-pin fault history and stable
@@ -776,18 +772,28 @@ paired experiment. PN2.27A is superseded by PN2.33; `python build.py --profile
 pn2.27a --write` reproduces its exact tested bytes, archived in
 `LPM-10A/Firmware File/archive/`.
 
-[PN2.33](docs/releases/v2.33.md) (2026-09-24) is the current TX release, built on
+[PN2.33](docs/releases/v2.33.md) (2026-09-24) was the TX release until PN2.35, built on
 PN2.27A through the [Cable Test audit](docs/TX-CABLE-TEST-AUDIT-2026-09-23.md):
 LAN cable colours, keys ignored during a test, the RX-unit median / nearest-ladder
 decision with a plausibility check, Switch mode as PN2.27A. Three device-tested
 stages led to it — PN2.28 ("2.28 tested"), PN2.29 and PN2.30 (Switch mode yellow on
 every wire: the pair-partner check, withdrawn) — plus two interim builds, PN2.31 and
 PN2.32, that drew the shield as a grey "not tested" line ("ground show connect") and
-are neither archived nor reproducible. `python build.py --write` reproduces the exact
-tested bytes; `--profile pn2.28` / `pn2.29` / `pn2.30` rebuild the stages in
+are neither archived nor reproducible. `python build.py --profile pn2.33 --write` reproduces
+the exact tested bytes, archived in `LPM-10A/Firmware File/archive/`; `--profile pn2.28` / `pn2.29` / `pn2.30` rebuild the stages in
 `experimental/`. The 56 Cable Test tests in `sdk/` are emulator results (every defect
 test also runs the parent build and asserts its wrong answer); the device
 confirmation is the owner's "2.33 test pass".
+
+[PN2.35](docs/releases/v2.35.md) (2026-12-15) is the current TX release. PN2.34
+(2026-09-26, emulator-only) tied queued Cable Test keys to their screen visit and
+mode; a later emulator audit found that a Cable Test item discarded by stock code
+during the low-battery countdown or by a full GUI queue freed an invalid pointer or
+left OK dead, that the charger-recovery redraw was lost, and that the 10-step battery
+gauge requested 255 segments at 10 % while charging. PN2.35 fixes all of them on the
+exact PN2.34 image; 39 tests run the real routines with PN2.34 as the negative
+control, and the owner reports "test passed" on the device. `python build.py --write`
+reproduces the exact tested bytes.
 
 ## Licences and credits
 

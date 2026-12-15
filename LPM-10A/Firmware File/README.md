@@ -1,24 +1,30 @@
 # Firmware files
 
-New **hardware-pending prereleases**: [TX PN2.35](experimental/LPM-10A-TX_PN2.35-session-guard.bin)
-and [RX PN1.31 update](experimental/APP_LPM-10RX_PN1.31-resilient-update.bin).
-They fix the September 26 queue, impulse-ranking and feedback-handoff defects; PN2.35 also keeps
-Cable Test working through the low-battery countdown and fixes the 10 % battery gauge.
-[Validation/checklist](../../docs/RX-TX-RESILIENT-2026-09-26.md),
-[TX notes](../../docs/releases/v2.35.md), [RX notes](../../docs/releases/rx-v1.31.md).
-The two files at this folder's top level remain the previous **device-tested** rollback pair.
-
-**Previous device-tested pair:**
+**Current device-tested pair** (TX PN2.35 and RX PN1.31, tested together 2026-12-15):
 
 | Device | File | How |
 |---|---|---|
-| TX tester | `LPM-10A-TX_PN2.33-cable-safe.bin` | tester off → hold **M + Power** → plug USB-C → copy onto the drive → long-press Power, power on |
-| RX probe | `APP_LPM-10RX_PN1.30-clean-strength-update.bin` | probe off → hold **SCAN** → plug USB → copy onto the `BOOTLOADER` drive with Explorer → the drive disappears in ~1 s |
+| TX tester | `LPM-10A-TX_PN2.35-session-guard.bin` | tester off → hold **M + Power** → plug USB-C → copy onto the drive → long-press Power, power on |
+| RX probe | `APP_LPM-10RX_PN1.31-resilient-update.bin` | probe off → hold **SCAN** → plug USB → copy onto the `BOOTLOADER` drive with Explorer → the drive disappears in ~1 s |
 
-`SHA256SUMS.txt` has both checksums; `TX-PN2.33-README.txt` and `RX-PN1.30-README.txt` say what each build
+`SHA256SUMS.txt` has both checksums; `TX-PN2.35-README.txt` and `RX-PN1.31-README.txt` say what each build
 does and how to roll back. The RX procedure in full (Thai + English): [`../../docs/RX-UPDATE-GUIDE.md`](../../docs/RX-UPDATE-GUIDE.md).
 
-The owner reports **TX PN2.33 passed device testing, 2026-09-24** ("2.33 test pass"). RX is PN1.30 (below);
+The owner reports **RX PN1.31 passed device testing with TX PN2.35, 2026-12-15** ("rx 1.31 pass with tx 2.35"). PN1.31 is
+PN1.30 plus two emulator-found fixes: sparse ADC impulses no longer make a weak Digital tone rank above a
+clean stronger one, and fast gain waits until a frame's sound state is committed. Ten levels, knob law,
+pitches and detection thresholds are PN1.30's. An Analog dropout reported with TX PN2.34 (2026-09-26) was
+not reproduced in emulation; its cause was not identified. [Notes](../../docs/releases/rx-v1.31.md),
+[validation](../../docs/RX-TX-RESILIENT-2026-09-26.md). PN1.30 (now in `archive/`) is the rollback.
+
+The owner reports **TX PN2.35 passed device testing, 2026-12-15** ("test passed"). PN2.35 is PN2.33 plus
+two Cable Test follow-ups: queued OK presses belong to their screen visit and mode (PN2.34: Back, reentry
+and mode changes cancel them), and Cable Test keeps working through the low-battery countdown, a charger
+plugged in during it and a full GUI queue. The battery gauge no longer requests 255 segments at 10 % while
+charging. Measurement rules, colours and thresholds are PN2.33's. [Release notes v2.35](../../docs/releases/v2.35.md).
+PN2.33 (now in `archive/`) is the rollback.
+
+The owner reported **TX PN2.33 passed device testing, 2026-09-24** ("2.33 test pass"). RX is PN1.30 (below);
 PN2.33 needs no RX change. Only the Cable Test changes; Length, SPEED, FLASH, PoE, SCAN tone, QC and About
 are PN2.27A's.
 Wires are drawn in their LAN cable colours (T568B, white dashes on wires 1, 3, 5, 7, G silver); a fault
@@ -36,7 +42,7 @@ The owner's report is the device confirmation; the emulator results and the open
 If QC requests Init after the update, **disconnect all cables and hold Right**
 until Init succeeds. Calibration made before PN2.25 requires this once.
 
-The owner confirms **RX PN1.30 passes on the probe, 2026-09-24** ("1.30 test pass flicker fixed"). PN1.30 is
+The owner confirmed **RX PN1.30 passed on the probe, 2026-09-24** ("1.30 test pass flicker fixed"). PN1.30 is
 PN1.29 ("1.29 test pass work perfect", 2026-09-23) plus three fixes found by running PN1.29 in the emulator:
 the Digital strength estimate ignores the samples that hold a chip edge (PN1.29 read 23 % of its windows
 1.6–6 dB low, so a probe held still near a level boundary flickered between two levels), the gain decides
@@ -67,10 +73,10 @@ repository; the build tools look for them in a folder next to the repository (se
 
 | Folder / file | What it is |
 |---|---|
-| `sdk/` | TX toolkit: patch chain PN 2.9 → 2.35 (`profiles.py`), assembler, verifier, Thai UI, tests (`python build.py --write` = the latest profile, now the hardware-pending PN2.35; `--profile pn2.33` = the tested release) |
-| `rx-sdk/` | RX toolkit: patch chain PN 1.0 → 1.31 (`profiles.py`), update container, CPU-model tests (`python build.py --write` = the latest profile, now the hardware-pending PN1.31; `--profile pn1.30` = the tested release) |
+| `sdk/` | TX toolkit: patch chain PN 2.9 → 2.35 (`profiles.py`), assembler, verifier, Thai UI, tests (`python build.py --write` = the latest profile, now the owner-tested PN2.35; PN2.33 in `archive/` = the previous tested release) |
+| `rx-sdk/` | RX toolkit: patch chain PN 1.0 → 1.31 (`profiles.py`), update container, CPU-model tests (`python build.py --write` = the latest profile, now the owner-tested PN1.31; PN1.30 in `archive/` = the previous tested release) |
 | `experimental/` | **build outputs of every PN version**, TX and RX, with their notes and checksums; the test suites rebuild and compare against these byte for byte, so they stay. `README.md` inside lists them. |
-| `archive/` | earlier release copies and their per-version notes (including TX PN2.26, TX PN2.27A and RX PN1.23, PN1.24, PN1.27, PN1.29) — history only |
+| `archive/` | earlier release copies and their per-version notes (including TX PN2.26, TX PN2.27A, TX PN2.33 and RX PN1.23, PN1.24, PN1.27, PN1.29, PN1.30) — history only |
 | `FORMULA-AUDIT.md` | every measurement formula with verdicts: TX §1–6, receiver PN formulas §7 |
 
 To publish a new release: first move the release being replaced (its root `.bin` and notes) to

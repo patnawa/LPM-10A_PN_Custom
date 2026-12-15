@@ -1,13 +1,13 @@
 # LPM-10A firmware SDK
 
-**PN2.35 validation prerelease (2026-12-15):** the default `python build.py --write`
+**PN2.35 release (2026-12-15, owner device-tested):** the default `python build.py --write`
 now builds `experimental/LPM-10A-TX_PN2.35-session-guard.bin`. `cable_session_guard.py`
 makes PN2.34's Cable Test items survive every stock discard path (the low-battery
 countdown, the charger recovery redraw, a full GUI queue, Back right after a test) and
 stops the battery gauge requesting 255 segments at 10 % while charging. Electrical
 decisions are unchanged. `test_cable_session_guard.py` runs the real routines with
-PN2.34 as the negative control. Hardware validation is pending; PN2.33 remains the
-device-tested rollback. See the [release notes](../../../docs/releases/v2.35.md).
+PN2.34 as the negative control. The owner reports PN2.35 passed device testing
+("test passed"); PN2.33 is the rollback. See the [release notes](../../../docs/releases/v2.35.md).
 
 **PN2.34 validation prerelease (2026-09-26):** `--profile pn2.34`
 builds `experimental/LPM-10A-TX_PN2.34-cable-session.bin`. `cable_session.py`
@@ -123,7 +123,7 @@ OK stops/starts a new session; Right starts a new session; existing Init and
 Back remain available. Actual Thumb/GUI tests cover timer sharing, cancellation,
 rapid reentry and stale queued messages. Device validation is pending.
 See [operation and validation](../../../docs/TX-QC-FLEX-PN2.23Q-2026-09-22.md).
-The default build profile is now PN2.35 (hardware-pending); Q remains a historical experiment.
+The default build profile is now PN2.35 (owner-tested); Q remains a historical experiment.
 
 **Build profiles (2026-09-21):** `python build.py --write` emits the latest profile;
 `profiles.py` lists every PN version as its parent plus one module, with its output file
@@ -282,7 +282,7 @@ memcpy tail at 0x0800A7E0), and the whole TX suite gives the same results under 
 python test_thumb.py            # assembler self-test
 python build.py --list          # what patches and profiles exist
 python build.py                 # dry run of the latest profile: prints every byte it would change
-python build.py --write         # emit the latest profile, now the PN2.35 prerelease: experimental/LPM-10A-TX_PN2.35-session-guard.bin
+python build.py --write         # emit the latest profile, now the owner-tested PN2.35: experimental/LPM-10A-TX_PN2.35-session-guard.bin
 python build.py --profile pn2.33 --write   # the device-tested release: experimental/LPM-10A-TX_PN2.33-cable-safe.bin
 python build.py --profile pn2.14 --write   # an earlier version (PN 2.14 was the release before PN 2.20)
 python build.py --default --write   # the frozen baseline, LPM-10A-TX_PN2.9.bin (unreleased, what verify.py models)

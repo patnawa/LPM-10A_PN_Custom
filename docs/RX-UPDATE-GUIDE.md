@@ -2,14 +2,14 @@
 
 *ภาษาไทยก่อน, English below.* ใช้ได้กับ RX PN ทุกรุ่นตั้งแต่ PN 1.12 และกับการย้อนกลับไปโรงงาน V3.0.0
 พิสูจน์บนเครื่องจริง 2026-09-21 (แฟลชสำเร็จ 8 ครั้งในวันเดียว: V3.0.0, PN 1.12, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19)
-รุ่นปัจจุบัน / current build: **RX PN 1.30** (`APP_LPM-10RX_PN1.30-clean-strength-update.bin`, release [rx-v1.30](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/rx-v1.30))
+รุ่นปัจจุบัน / current build: **RX PN 1.31** (`APP_LPM-10RX_PN1.31-resilient-update.bin`, release [rx-v1.31](https://github.com/patnawa/LPM-10A_PN_Custom/releases/tag/rx-v1.31))
 
 ---
 
 ## 1. สรุปสั้น (อ่านแค่นี้ก็ทำได้)
 
 1. ปิด RX → **กด SCAN ค้าง** → เสียบ USB เข้าคอม → ปล่อย SCAN เมื่อไดรฟ์ชื่อ **`BOOTLOADER`** ขึ้น
-2. **ก๊อปปี้ไฟล์ที่ชื่อลงท้าย `-update.bin`** (เช่น `APP_LPM-10RX_PN1.30-clean-strength-update.bin`) ลงไดรฟ์นั้น
+2. **ก๊อปปี้ไฟล์ที่ชื่อลงท้าย `-update.bin`** (เช่น `APP_LPM-10RX_PN1.31-resilient-update.bin`) ลงไดรฟ์นั้น
    ด้วย **Explorer แบบปกติ** (ลาก-วาง หรือ Ctrl-C/Ctrl-V หรือ `Copy-Item`)
 3. **ภายใน ~1 วินาที ไดรฟ์จะหายไปเอง** = เขียนเสร็จและ RX รีบูตเข้าเฟิร์มแวร์ใหม่แล้ว ถอด USB ใช้งานได้
    (ถ้าเครื่องเงียบ กดปุ่มเปิดตามปกติ; ตอนบูตจะได้ยิน chirp สูง→ต่ำ ในรุ่น PN 1.14 ขึ้นไป)
@@ -59,7 +59,7 @@ offset  ขนาด  ความหมาย                                  
 
 | ชื่อไฟล์ | ความหมาย |
 |---|---|
-| `PN1.20.TXT` … `PN1.30.TXT` | รุ่น PN ที่ติดตั้งอยู่ (ตั้งแต่ PN 1.20 แอปเขียนชื่อรุ่นลงหน้าเวอร์ชันทุกครั้งที่บูต) |
+| `PN1.20.TXT` … `PN1.31.TXT` | รุ่น PN ที่ติดตั้งอยู่ (ตั้งแต่ PN 1.20 แอปเขียนชื่อรุ่นลงหน้าเวอร์ชันทุกครั้งที่บูต) |
 | `3.0.0.TXT` (หรือ `3.0.1.TXT`, `3.0.2.TXT`) | แอปโรงงาน หรือ PN ก่อน 1.20 (ใช้สตริง `3.0.0` ของโรงงาน) |
 | `UNKOWN.TXT` | ไฟล์ล่าสุดที่ได้รับ**ไม่ใช่ container** → ถูกทิ้ง ไม่มีอะไรเปลี่ยน |
 | `APPRUN.TXT` | ได้รับส่วนหัว container แล้ว แต่ข้อมูลหยุดมาเกิน ~100 ms (เขียนช้า) → ยกเลิก เข้าแอปเดิม |
@@ -98,7 +98,7 @@ python -m lpm10rx.container wrap "<path>/APP_LPM-10RX_V3.0.0_260416.bin" APP_LPM
 ## 6. สร้างไฟล์อัปเดตเอง / ตรวจไฟล์
 
 ```
-python build.py --profile pn1.30 --write       # PN 1.30 (รุ่นผ่านการทดสอบบนเครื่อง): ได้ทั้ง .bin และ -update.bin ใน experimental/
+python build.py --profile pn1.31 --write       # PN 1.31 (รุ่นผ่านการทดสอบบนเครื่อง): ได้ทั้ง .bin และ -update.bin ใน experimental/
 python -m lpm10rx.container check <ไฟล์.bin>  # บอกว่าเป็น container (ใช้ได้) หรือ image ดิบ (ใช้ไม่ได้)
 ```
 
@@ -121,7 +121,7 @@ python -m lpm10rx.container check <ไฟล์.bin>  # บอกว่าเป
 ## 1. The short version
 
 1. Probe off → **hold SCAN** → plug USB into the PC → release SCAN when a drive named **`BOOTLOADER`** appears.
-2. **Copy the file whose name ends in `-update.bin`** (e.g. `APP_LPM-10RX_PN1.30-clean-strength-update.bin`)
+2. **Copy the file whose name ends in `-update.bin`** (e.g. `APP_LPM-10RX_PN1.31-resilient-update.bin`)
    onto that drive with **Explorer** (drag-and-drop, Ctrl-C/Ctrl-V or `Copy-Item`).
 3. **Within about a second the drive disappears by itself** — the file is programmed and the probe has
    restarted on the new firmware. Unplug USB. (If it is silent, press the power key; PN 1.14+ chirps high→low at boot.)
@@ -172,7 +172,7 @@ name from its cache; the real name appears on a fresh mount or after Eject):
 
 | File | Meaning |
 |---|---|
-| `PN1.20.TXT` … `PN1.30.TXT` | the installed PN build (from PN 1.20 the application writes its build name to the version page at every boot) |
+| `PN1.20.TXT` … `PN1.31.TXT` | the installed PN build (from PN 1.20 the application writes its build name to the version page at every boot) |
 | `3.0.0.TXT` (or `3.0.1.TXT`, `3.0.2.TXT`) | the factory application, or a PN build before 1.20 (they keep the factory `3.0.0`) |
 | `UNKOWN.TXT` | the last file received was **not a container** → dropped, nothing changed |
 | `APPRUN.TXT` | a container header arrived but data stopped for >~100 ms (slow writer) → aborted, running the old app |
@@ -180,7 +180,7 @@ name from its cache; the real name appears on a fresh mount or after Eject):
 ## 4. Telling which build is installed
 
 From PN 1.20 the status file names the build: open the `BOOTLOADER` drive again (copy nothing) and it shows,
-for example, `PN1.30.TXT`. `3.0.0.TXT` means the factory application or a PN build before 1.20; tell those
+for example, `PN1.31.TXT`. `3.0.0.TXT` means the factory application or a PN build before 1.20; tell those
 apart by listening:
 
 | What you hear | Installed |
@@ -214,7 +214,7 @@ section 1 (verified on the device 2026-09-21). The 3.0.1 build the probe shipped
 ## 6. Building or checking an update file
 
 ```
-python build.py --profile pn1.30 --write       # PN 1.30 (device-tested profile): writes .bin and -update.bin to experimental/
+python build.py --profile pn1.31 --write       # PN 1.31 (device-tested profile): writes .bin and -update.bin to experimental/
 python -m lpm10rx.container check <file.bin>  # says whether it is a container (usable) or a raw image (ignored)
 ```
 
@@ -226,7 +226,7 @@ python -m lpm10rx.container check <file.bin>  # says whether it is a container (
 | status `APPRUN.TXT` and the probe jumped to the app | slow/streamed write → use a plain Explorer copy |
 | no drive appears | power off first, hold SCAN while plugging USB; try another cable/port |
 | silent after the drive vanished | normal — press the power key |
-| want to be sure before copying | `python -m lpm10rx.container check` and compare sha256 with the folder's `SHA256SUMS.txt` or `experimental/RX-PN1.30-SHA256SUMS.txt` |
+| want to be sure before copying | `python -m lpm10rx.container check` and compare sha256 with the folder's `SHA256SUMS.txt` or `experimental/RX-PN1.31-SHA256SUMS.txt` |
 
 Unplugging USB while the drive is shown (before copying) just powers the probe off; nothing changes. Programming
 takes about one second; no interrupted write has been observed.

@@ -18,7 +18,7 @@ from profiles import PROFILES
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FW_DIR = os.path.dirname(HERE)
-PN130, PN129, PN121 = (PROFILES[name].output for name in ("pn1.30", "pn1.29", "pn1.21"))
+PN131, PN130, PN129, PN121 = (PROFILES[name].output for name in ("pn1.31", "pn1.30", "pn1.29", "pn1.21"))
 VERSION_TAG = 0x0800CDE4 - 0x08006800                   # file offset of the version string (test_profiles)
 BEFORE = {}
 
@@ -155,28 +155,28 @@ class PairIsWrittenTogether(TempFirmware):
 
 class ReleasedNames(TempFirmware):
     def test_another_profile_is_refused_under_a_release_pair(self):
-        raw, update = self.release(PN130), self.release(build.update_path(PN130))
+        raw, update = self.release(PN131), self.release(build.update_path(PN131))     # the published RX pair
         before = self.state(raw, update)
-        code, output = self.build("--profile", "pn1.29", "--out", raw, "--write")
+        code, output = self.build("--profile", "pn1.30", "--out", raw, "--write")
         self.assertEqual(code, 2, output)
-        for line in ("experimental/RX-PN1.30-SHA256SUMS.txt:1 lists APP_LPM-10RX_PN1.30-clean-strength.bin "
+        for line in ("experimental/RX-PN1.31-SHA256SUMS.txt:1 lists APP_LPM-10RX_PN1.31-resilient.bin "
                      "(the name being written)",
-                     "experimental/RX-PN1.30-SHA256SUMS.txt:2 lists APP_LPM-10RX_PN1.30-clean-strength-update.bin "
+                     "experimental/RX-PN1.31-SHA256SUMS.txt:2 lists APP_LPM-10RX_PN1.31-resilient-update.bin "
                      "(the name being written)",
-                     "SHA256SUMS.txt:2 lists APP_LPM-10RX_PN1.30-clean-strength-update.bin (the name being written)"):
+                     "SHA256SUMS.txt:2 lists APP_LPM-10RX_PN1.31-resilient-update.bin (the name being written)"):
             self.assertIn(line, output)
         self.assertEqual(self.state(raw, update), before)
 
     def test_replace_release_writes_both_and_names_every_line_to_update(self):
-        raw, update = self.release(PN130), self.release(build.update_path(PN130))
-        code, output = self.build("--profile", "pn1.29", "--out", raw, "--write", "--replace-release")
+        raw, update = self.release(PN131), self.release(build.update_path(PN131))
+        code, output = self.build("--profile", "pn1.30", "--out", raw, "--write", "--replace-release")
         self.assertEqual(code, 0, output)
-        with open(os.path.join(FW_DIR, PN129), "rb") as f:
+        with open(os.path.join(FW_DIR, PN130), "rb") as f:
             new = f.read()
         self.assertEqual([data for data, _ in self.state(raw, update)], [new, build.wrap(new)])
-        for line in (f"update experimental/RX-PN1.30-SHA256SUMS.txt:1: APP_LPM-10RX_PN1.30-clean-strength.bin is now "
+        for line in (f"update experimental/RX-PN1.31-SHA256SUMS.txt:1: APP_LPM-10RX_PN1.31-resilient.bin is now "
                      f"sha256 {sha(new)}",
-                     f"update SHA256SUMS.txt:2: APP_LPM-10RX_PN1.30-clean-strength-update.bin is now "
+                     f"update SHA256SUMS.txt:2: APP_LPM-10RX_PN1.31-resilient-update.bin is now "
                      f"sha256 {sha(build.wrap(new))}"):
             self.assertIn(line, output)
 

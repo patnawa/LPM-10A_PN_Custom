@@ -1,6 +1,6 @@
 """Publish selected PN releases from experimental/ and rewrite SHA256SUMS.txt.
 
-    python publish_current.py LPM-10A-TX_PN2.33-cable-safe.bin APP_LPM-10RX_PN1.30-clean-strength-update.bin
+    python publish_current.py LPM-10A-TX_PN2.35-session-guard.bin APP_LPM-10RX_PN1.31-resilient-update.bin
 
 Each source must be the file that its line in an experimental/*SHA256SUMS*.txt
 file describes. Only obsolete PN releases of the device being published (TX or
@@ -22,8 +22,8 @@ if os.fspath(HERE / "sdk") not in sys.path:
     sys.path.append(os.fspath(HERE / "sdk"))       # appended: never shadows the caller's own modules
 from lpm10a import release_guard                   # noqa: E402
 DEFAULT_NAMES = (
-    "LPM-10A-TX_PN2.33-cable-safe.bin",
-    "APP_LPM-10RX_PN1.30-clean-strength-update.bin",
+    "LPM-10A-TX_PN2.35-session-guard.bin",
+    "APP_LPM-10RX_PN1.31-resilient-update.bin",
 )
 MANIFEST = "SHA256SUMS.txt"
 RELEASE_NAME = re.compile(

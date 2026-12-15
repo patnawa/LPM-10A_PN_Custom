@@ -1,6 +1,6 @@
 # LPM-10A receiver (probe) firmware SDK
 
-**Latest validation prerelease: PN1.31.** `python build.py --write` builds the latest profile
+**Current release: PN1.31 (owner reports "rx 1.31 pass with tx 2.35", 2026-12-15).** `python build.py --write` builds the latest profile
 and its update container. `python verify_release.py` verifies the latest available
 profile update against an exact rebuild; pass an image path and `--profile pn1.xx`
 to check another registered profile. The older `verify.py` models historical
@@ -11,8 +11,8 @@ fallback kept at 16 samples) and `publication_commit.py` (accepted sound state a
 fast-gain generation committed together) to the exact PN1.30 parent. No new RAM.
 The raw image grows by 200 bytes. `python -m unittest test_rx_resilient
 test_rx_impulse_strength test_rx_impulse_bounds test_rx_publication_commit
-test_current_pair test_cabinet_scorecard` covers the final composition. Physical
-validation is pending; [notes](../../../docs/releases/rx-v1.31.md) and
+test_current_pair test_cabinet_scorecard` covers the final composition. The owner
+reports the device test passed with TX PN2.35; [notes](../../../docs/releases/rx-v1.31.md) and
 [validation](../../../docs/RX-TX-RESILIENT-2026-09-26.md).
 
 **Clean-strength release PN1.30 (2026-09-24):** the owner reports "1.30 test pass flicker fixed" on the

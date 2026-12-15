@@ -168,7 +168,7 @@ _CHAIN = [
      "emulator-validated prerelease, 2026-09-26; physical device validation pending; PN2.33 remains the owner-tested rollback"),
     ("pn2.35", "session-guard", ReleaseStage("cable_session_guard"), "pn2.34", "experimental/LPM-10A-TX_PN2.35-session-guard.bin",
      "PN2.35 Cable envelopes survive the low-battery countdown, charger recovery and a full GUI queue; battery gauge at 10 percent no longer wraps",
-     "emulator-validated prerelease, 2026-12-15; physical device validation pending; PN2.33 remains the owner-tested rollback"),
+     "owner reported 'test passed', 2026-12-15 (release v2.35); PN2.33 is the rollback"),
 ]
 
 PROFILES = OrderedDict((n, Profile(n, *rest)) for n, *rest in _CHAIN)

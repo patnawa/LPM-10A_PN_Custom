@@ -118,18 +118,18 @@ class ReleasedNames(TempFirmware):
         self.assertEqual(self.files(), [DIAG])
 
     def test_another_build_is_refused_under_a_release_name_however_it_is_spelled(self):
-        root = self.release("LPM-10A-TX_PN2.33-cable-safe.bin")
+        root = self.release("LPM-10A-TX_PN2.35-session-guard.bin")                     # the published TX release
         before = self.state(root)
-        for out in (root, self.path("bench/../lpm-10a-tx_pn2.33-CABLE-SAFE.BIN"),
-                    self.path("bench").replace(os.sep, "/") + "/LPM-10A-TX_PN2.33-cable-safe.bin"):
+        for out in (root, self.path("bench/../lpm-10a-tx_pn2.35-SESSION-GUARD.BIN"),
+                    self.path("bench").replace(os.sep, "/") + "/LPM-10A-TX_PN2.35-session-guard.bin"):
             with self.subTest(out=out):
                 code, output = self.build("--profile", "pn2.12", "--out", out, "--write")
                 self.assertEqual(code, 2, output)
-                self.assertIn(f"SHA256SUMS.txt:1 lists LPM-10A-TX_PN2.33-cable-safe.bin (the name being written) "
-                              f"as sha256 {PINNED['pn2.33'][0]}", output)
+                self.assertIn(f"SHA256SUMS.txt:1 lists LPM-10A-TX_PN2.35-session-guard.bin (the name being written) "
+                              f"as sha256 {PINNED['pn2.35'][0]}", output)
                 self.assertIn(f"new bytes are sha256 {PINNED['pn2.12'][0]}", output)
                 self.assertEqual(self.state(root), before)
-                self.assertEqual(self.files(), ["LPM-10A-TX_PN2.33-cable-safe.bin"])
+                self.assertEqual(self.files(), ["LPM-10A-TX_PN2.35-session-guard.bin"])
 
     def test_identical_rebuild_and_unlisted_names_are_written(self):
         target = self.release(PN212)
